@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>山寺 · 单机版 | 打开网页，静静</title>
+<meta name="description" content="网页里的虚拟山寺：拜佛、敲木鱼、捻佛珠、静坐。无聊天、无账号、无压力。灵感致敬韩国 Sansa 山寺。">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{overflow:hidden;background:#1a1626;font-family:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#f0e8dc;user-select:none}
+#scene{position:fixed;inset:0;display:block}
+/* HUD */
+.hud{position:fixed;z-index:10;pointer-events:none}
+#nameTag{top:18px;left:50%;transform:translateX(-50%);text-align:center}
+#nameTag .fa{font-family:"Noto Serif SC",serif;font-size:20px;letter-spacing:4px;color:#f5d9a8;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+#nameTag .sub{font-size:11px;color:rgba(240,232,220,.55);margin-top:4px;letter-spacing:2px}
+#bowCount{top:16px;right:16px;text-align:right;font-size:12px;color:rgba(240,232,220,.6);letter-spacing:1px}
+#bowCount b{display:block;font-size:22px;color:#f5d9a8;font-weight:500}
+/* 底栏 */
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;gap:10px;justify-content:center;padding:14px 12px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(12,9,18,.85) 55%)}
+#bar button{pointer-events:auto;background:rgba(40,32,52,.75);border:1px solid rgba(245,217,168,.25);color:#f0e8dc;border-radius:14px;padding:13px 0;flex:1;max-width:110px;font-size:15px;cursor:pointer;backdrop-filter:blur(6px);transition:background .2s,transform .1s;font-family:inherit}
+#bar button:hover{background:rgba(58,46,74,.85)}
+#bar button:active{transform:scale(.94)}
+#bar button.on{border-color:#f5d9a8;color:#f5d9a8}
+/* 提示 */
+#hint{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);font-size:13px;color:rgba(240,232,220,.75);background:rgba(20,14,28,.7);padding:8px 18px;border-radius:18px;opacity:0;transition:opacity .4s;pointer-events:none;z-index:10;white-space:nowrap}
+#hint.show{opacity:1}
+/* 佛珠 */
+#beads{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);display:none;z-index:10}
+#beads.show{display:block}
+#beads div{width:11px;height:11px;border-radius:50%;background:#5c4a38;display:inline-block;margin:0 4px;transition:background .25s,box-shadow .25s}
+#beads div.lit{background:#f5d9a8;box-shadow:0 0 10px #f5d9a8}
+footer{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9;font-size:10px;color:rgba(240,232,220,.35);letter-spacing:1px;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div class="hud" id="nameTag"><div class="fa" id="fa"></div><div class="sub">欢迎来山寺歇一歇</div></div>
+<div class="hud" id="bowCount"><span>今日跪拜</span><b id="bowN">0</b><span style="font-size:10px;color:rgba(240,232,220,.4)">/ 108 拜</span></div>
+<div id="beads"></div>
+<div id="hint"></div>
+<div id="bar">
+  <button id="b-palms">🙏 合掌</button>
+  <button id="b-bow">🧎 跪拜</button>
+  <button id="b-fish">🪵 木鱼</button>
+  <button id="b-beads">📿 佛珠</button>
+  <button id="b-bell">🔔 环境音</button>
+</div>
+<footer>单机版示意 · 灵感致敬韩国「山寺」sansatemple.com · 墨匠工坊</footer>
+<script>
+(function(){
+// ---------- 随机法号 ----------
+var A=["宁静","清澈","温润","平和","柔软","自在","安然","澄明"],B=["的风","的雨","的苔藓","的云","的月","的溪","的灯火","的山岚"];
+document.getElementById("fa").textContent=A[Math.floor(Math.random()*A.length)]+B[Math.floor(Math.random()*B.length)];
+
+// ---------- 画布场景 ----------
+var cv=document.getElementById("scene"),ctx=cv.getContext("2d"),W,H,t=0;
+function fit(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;cv.style.width=innerWidth+"px";cv.style.height=innerHeight+"px"}
+fit();addEventListener("resize",fit);
+function lerp(a,b,k){return a+(b-a)*k}
+function sky(){var g=ctx.createLinearGradient(0,0,0,H);var k=(Math.sin(t*0.0001)+1)/2; // 缓慢昼夜呼吸
+  g.addColorStop(0,lerp(0x2a,0x14,(Math.sin(t*8e-5)+1)/2)>0? "#2b2140":"#2b2140");
+  // 固定暮色
+  g.addColorStop(0,"#3a2b52");g.addColorStop(.45,"#4a3160");g.addColorStop(.75,"#6b3f56");g.addColorStop(1,"#2a1e30");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // 月
+  ctx.save();ctx.globalAlpha=.9;ctx.fillStyle="#f5d9a8";
+  ctx.beginPath();ctx.arc(W*.82,H*.18,Math.min(W,H)*.055,0,7);ctx.fill();
+  ctx.globalAlpha=.12;ctx.beginPath();ctx.arc(W*.82,H*.18,Math.min(W,H)*.09,0,7);ctx.fill();ctx.restore();
+  // 星
+  ctx.fillStyle="rgba(245,230,200,.5)";
+  for(var i=0;i<40;i++){var x=(i*137+W*0.13*Math.sin(i*3))%W,y=(i*89)%(H*.5);var tw=.3+.7*Math.abs(Math.sin(t*.001+i));ctx.globalAlpha=tw*.5;ctx.fillRect(x,y,2*devicePixelRatio,2*devicePixelRatio)}
+  ctx.globalAlpha=1;
+  // 远山
+  mountain(H*.62,"#241c38");mountain(H*.72,"#1c1530");
+  // 地面
+  var g2=ctx.createLinearGradient(0,H*.74,0,H);g2.addColorStop(0,"#1b1526");g2.addColorStop(1,"#120d1c");
+  ctx.fillStyle=g2;ctx.fillRect(0,H*.74,W,H*.26);
+}
+function mountain(top,color){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,H);
+  var peak=top;ctx.lineTo(0,peak+H*.06);ctx.quadraticCurveTo(W*.16,peak,W*.3,peak+H*.05);
+  ctx.quadraticCurveTo(W*.44,peak-H*.02,W*.56,peak+H*.04);ctx.quadraticCurveTo(W*.72,peak+H*.01,W*.85,peak+H*.06);ctx.lineTo(W,peak+H*.02);ctx.lineTo(W,H);ctx.fill()}
+// 大殿
+function temple(){var cx=W*.5,base=H*.72,bw=Math.min(W*.34,340),bh=Math.min(H*.24,260)*devicePixelRatio;
+  ctx.save();ctx.translate(cx,base);
+  // 台阶
+  ctx.fillStyle="#2c2338";ctx.fillRect(-bw*.55,0,bw*1.1,H*.02);
+  // 殿身
+  ctx.fillStyle="#33283f";ctx.fillRect(-bw*.42,-bh*.62,bw*.84,bh*.62);
+  // 门窗暖光
+  ctx.fillStyle="rgba(245,200,120,.85)";
+  var dw=bw*.1,dh=bh*.3;
+  ctx.fillRect(-bw*.3,-bh*.5,dw,dh);ctx.fillRect(-dw/2,-bh*.5,dw,dh);ctx.fillRect(bw*.3-dw,-bh*.5,dw,dh);
+  // 屋檐
+  ctx.fillStyle="#20172c";
+  ctx.beginPath();ctx.moveTo(-bw*.5,-bh*.62);ctx.quadraticCurveTo(0,-bh*.72,bw*.5,-bh*.62);ctx.lineTo(bw*.44,-bh*.58);ctx.quadraticCurveTo(0,-bh*.68,-bw*.44,-bh*.58);ctx.fill();
+  ctx.beginPath();ctx.moveTo(-bw*.55,-bh*.8);ctx.quadraticCurveTo(0,-bh*.94,bw*.55,-bh*.8);ctx.lineTo(bw*.46,-bh*.75);ctx.quadraticCurveTo(0,-bh*.88,-bw*.46,-bh*.75);ctx.fill();
+  // 顶饰
+  ctx.fillStyle="#f5d9a8";ctx.globalAlpha=.9;ctx.beginPath();ctx.arc(0,-bh*.97,3.5*devicePixelRatio,0,7);ctx.fill();
+  ctx.restore();
+  // 佛前光晕
+  var gl=ctx.createRadialGradient(cx,base-bh*.4,0,cx,base-bh*.4,bh*.5);
+  gl.addColorStop(0,"rgba(245,217,168,"+(0.16+0.05*Math.sin(t*.002))+")");gl.addColorStop(1,"rgba(245,217,168,0)");
+  ctx.fillStyle=gl;ctx.fillRect(cx-bh*.6,base-bh*.9,bh*1.2,bh*1.1);
+  return {cx:cx,base:base}
+}
+// 蒲团 + 小沙弥
+var bow=0,praying=false,bowing=0;
+function monk(p){var cx=p.cx,y=p.base+H*.045,r=Math.min(W,H)*.018;
+  ctx.save();ctx.translate(cx,y);
+  var b=sin01(bowing);
+  // 身
+  ctx.fillStyle="#5a4a6a";
+  var bodyH=r*2.6*(1-b*.35);
+  ctx.beginPath();ctx.ellipse(0,-bodyH/2,r*.9,bodyH/2,0,0,7);ctx.fill();
+  // 头
+  ctx.fillStyle="#f0d8bc";ctx.beginPath();ctx.arc(0,-bodyH-r*.7,r*.72,0,7);ctx.fill();
+  // 头顶点
+  ctx.fillStyle="#3a2f4a";ctx.beginPath();ctx.arc(0,-bodyH-r*.72-r*.5,r*.28,0,7);ctx.fill();
+  // 合掌
+  if(praying){ctx.fillStyle="#f0d8bc";ctx.beginPath();ctx.ellipse(0,-bodyH-r*.15,r*.22,r*.4,0,0,7);ctx.fill();
+    var g=ctx.createRadialGradient(0,-bodyH,0,0,-bodyH,r*2);g.addColorStop(0,"rgba(245,217,168,.5)");g.addColorStop(1,"rgba(245,217,168,0)");
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,-bodyH,r*2,0,7);ctx.fill()}
+  ctx.restore();
+}
+function sin01(v){return (Math.sin(v)+1)/2}
+// 香炉
+function censer(p){var x=p.cx,y=p.base+H*.025;ctx.save();ctx.translate(x-W*.14,y);
+  ctx.fillStyle="#3a2f4a";ctx.fillRect(-14*devicePixelRatio,-10*devicePixelRatio,28*devicePixelRatio,14*devicePixelRatio);
+  var s=ctx.createRadialGradient(0,-26*devicePixelRatio,0,0,-26*devicePixelRatio,20*devicePixelRatio);
+  var a=.5+.4*Math.sin(t*.0015);s.addColorStop(0,"rgba(230,220,200,"+(a*.35)+")");s.addColorStop(1,"rgba(230,220,200,0)");
+  ctx.fillStyle=s;ctx.beginPath();ctx.arc(0,-30*devicePixelRatio,26*devicePixelRatio,0,7);ctx.fill();
+  ctx.fillStyle="rgba(245,160,80,.9)";ctx.beginPath();ctx.arc(0,-16*devicePixelRatio,2.2*devicePixelRatio,0,7);ctx.fill();
+  ctx.restore()}
+// 萤火/灰烬粒子
+var ps=[];for(var i=0;i<26;i++)ps.push({x:Math.random(),y:Math.random(),s:.4+Math.random()*1.2,ph:Math.random()*7});
+function dust(){for(var i=0;i<ps.length;i++){var p=ps[i];var yy=(p.y - t*0.00002*p.s)%1;if(yy<0)yy+=1;
+  ctx.fillStyle="rgba(245,217,168,"+(0.18+0.14*Math.sin(t*.002+p.ph))+")";
+  ctx.beginPath();ctx.arc(p.x*W+Math.sin(t*.0006+p.ph)*14*devicePixelRatio,yy*H,1.4*p.s*devicePixelRatio,0,7);ctx.fill()}}
+function draw(){t++;ctx.clearRect(0,0,W,H);sky();var p=temple();censer(p);dust();monk(p);requestAnimationFrame(draw)}
+draw();
+
+// ---------- 声音（WebAudio 合成，零音频文件） ----------
+var AC=null;
+function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
+function fishSound(){var c=ac(),o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();
+  o.type="triangle";o.frequency.setValueAtTime(660,c.currentTime);o.frequency.exponentialRampToValueAtTime(220,c.currentTime+.08);
+  f.type="lowpass";f.frequency.value=1200;
+  g.gain.setValueAtTime(.5,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.16);
+  o.connect(f);f.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.18)}
+function bellSound(){var c=ac(),o=c.createOscillator(),g=c.createGain(),o2=c.createOscillator();
+  o.type="sine";o.frequency.value=528;o2.type="sine";o2.frequency.value=1056;
+  g.gain.setValueAtTime(.14,c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+3);
+  o.connect(g);o2.connect(g);g.connect(c.destination);o.start();o2.start();o.stop(c.currentTime+3);o2.stop(c.currentTime+3)}
+// 环境音循环
+var ambTimer=null;
+function toggleAmb(btn){if(ambTimer){clearInterval(ambTimer);ambTimer=null;btn.classList.remove("on");btn.textContent="🔔 环境音";return}
+  ac();btn.classList.add("on");btn.textContent="🔔 环境音·开";bellSound();
+  ambTimer=setInterval(function(){bellSound();},4500)}
+
+// ---------- 佛珠 ----------
+var beadsEl=document.getElementById("beads"),beadIdx=0;
+for(var i=0;i<18;i++){beadsEl.appendChild(document.createElement("div"))}
+var beadDots=beadsEl.children;
+function rollBeads(){beadDots[beadIdx].classList.remove("lit");beadIdx=(beadIdx+1)%beadDots.length;
+  beadDots[beadIdx].classList.add("lit");fishSound();
+  if(beadIdx===0)hint("一圈念珠圆满 · 心回当下")}
+
+// ---------- 提示 ----------
+var hintEl=document.getElementById("hint"),hTimer;
+function hint(s){hintEl.textContent=s;hintEl.classList.add("show");clearTimeout(hTimer);hTimer=setTimeout(function(){hintEl.classList.remove("show")},2200)}
+
+// ---------- 动作 ----------
+var bowN=0,bowNEl=document.getElementById("bowN");
+document.getElementById("b-palms").addEventListener("click",function(){praying=!praying;this.classList.toggle("on",praying);hint(praying?"双手合十 · 一念清静":"放下手上香");});
+document.getElementById("b-bow").addEventListener("click",function(){
+  bowing=0;var anim=setInterval(function(){bowing+=.12;if(bowing>Math.PI*2){clearInterval(anim);bowing=0}
+  },30);
+  bowN++;bowNEl.textContent=bowN;fishSound();
+  hint(bowN<108?("第 "+bowN+" 拜 · 还差 "+(108-bowN)+" 拜"):"108 拜圆满 · 愿你心安 🙏");
+  if(bowN===108){bellSound()}});
+document.getElementById("b-fish").addEventListener("click",function(){fishSound();this.blur()});
+document.getElementById("b-beads").addEventListener("click",function(){
+  beadsEl.classList.toggle("show");this.classList.toggle("on",beadsEl.classList.contains("show"));
+  hint(beadsEl.classList.contains("show")?"一粒一粒捻 · 一念接一念":""),this.blur()});
+document.getElementById("b-bell").addEventListener("click",function(){toggleAmb(this);this.blur()});
+// 点击场景任意处 = 合掌切换
+document.getElementById("scene").addEventListener("click",function(){document.getElementById("b-palms").click()});
+})();
+</script>
+</body>
+</html>
