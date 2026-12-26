@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>记忆之门 · 年糕的星光庭院</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#120e1c; font-family:"Noto Serif SC","Songti SC","SimSun",serif; }
+  #stage { position:fixed; inset:0; display:block; touch-action:none; }
+
+  /* ---------- 开场 ---------- */
+  #intro { position:fixed; inset:0; z-index:30; display:flex; flex-direction:column; align-items:center; justify-content:center;
+           background:radial-gradient(ellipse at 50% 35%, rgba(58,44,80,.55), rgba(10,8,16,.92) 70%);
+           transition:opacity 1.2s ease; }
+  #intro.gone { opacity:0; pointer-events:none; }
+  #intro .door-ico { width:74px; height:110px; border:2px solid #d9a860; border-radius:38px 38px 4px 4px; position:relative; margin-bottom:34px;
+                     box-shadow:0 0 40px rgba(217,168,96,.35), inset 0 0 24px rgba(217,168,96,.25); }
+  #intro .door-ico::after { content:""; position:absolute; right:10px; top:50%; width:5px; height:5px; border-radius:50%; background:#d9a860;
+                            box-shadow:0 0 8px #d9a860; }
+  #intro h1 { color:#f2ece4; font-size:30px; font-weight:600; letter-spacing:10px; text-indent:10px; margin-bottom:14px; }
+  #intro .sub { color:#a79fb0; font-size:14px; letter-spacing:3px; margin-bottom:44px; }
+  #enterBtn { background:linear-gradient(135deg,#b24a32,#8f3a28); color:#fff; border:none; padding:15px 46px; font-size:16px;
+              letter-spacing:6px; text-indent:6px; border-radius:40px; cursor:pointer; font-family:inherit;
+              box-shadow:0 4px 24px rgba(178,74,50,.4); transition:transform .2s, box-shadow .2s; }
+  #enterBtn:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(178,74,50,.55); }
+  #enterBtn:disabled { opacity:.45; cursor:wait; }
+  #loadState { color:#7a7288; font-size:12px; margin-top:18px; letter-spacing:2px; }
+
+  /* ---------- 白闪（到达瞬间） ---------- */
+  #flash { position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:40; }
+
+  /* ---------- 提示 ---------- */
+  #hint { position:fixed; bottom:26px; left:0; right:0; text-align:center; z-index:20; color:#a79fb0; font-size:13px;
+          letter-spacing:2px; pointer-events:none; opacity:0; transition:opacity 1s; text-shadow:0 1px 6px rgba(0,0,0,.7); }
+  #hint.show { opacity:.9; }
+
+  /* ---------- 角落功能（克制，不诱导） ---------- */
+  .corner-btn { position:fixed; z-index:22; color:#8a7fa0; font-size:12px; letter-spacing:2px; cursor:pointer;
+                background:none; border:none; font-family:inherit; opacity:.55; transition:opacity .4s, color .4s; }
+  .corner-btn:hover { opacity:1; color:#d9a860; }
+  .corner-btn.hidden { display:none; }
+  #btnSleep  { top:14px; right:16px; }
+  #btnRelight{ top:14px; right:16px; }
+  #btnTake   { top:40px; right:16px; }
+
+  /* ---------- 记忆卡片（放大态） ---------- */
+  #focusCard { position:fixed; z-index:25; left:50%; bottom:34px; transform:translate(-50%,20px);
+               width:min(420px,88vw); background:rgba(30,24,42,.88); backdrop-filter:blur(10px);
+               border:1px solid rgba(217,168,96,.35); border-radius:16px; padding:20px 24px;
+               opacity:0; pointer-events:none; transition:opacity .5s, transform .5s; }
+  #focusCard.show { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
+  #focusCard .fc-title { color:#f2ece4; font-size:19px; font-weight:600; letter-spacing:2px; margin-bottom:4px; }
+  #focusCard .fc-date { color:#d9a860; font-size:12px; letter-spacing:1px; margin-bottom:12px; }
+  #focusCard .fc-text { color:#c9c2d0; font-size:14px; line-height:1.9; }
+  #focusCard .fc-video-note { color:#8a7fa0; font-size:11px; letter-spacing:1px; margin-top:10px; }
+  #focusCard .fc-back { margin-top:14px; color:#8a7fa0; font-size:12px; letter-spacing:1px; cursor:pointer; text-align:right; }
+  #focusCard .fc-back:hover { color:#d9a860; }
+
+  /* ---------- 页脚 ---------- */
+  #foot { position:fixed; bottom:6px; left:12px; right:12px; z-index:20; color:#5e566e; font-size:10px; letter-spacing:1px; pointer-events:none;
+          display:flex; justify-content:space-between; gap:12px; }
+  #foot .free-note { color:#7a8a72; }
+
+  @media (max-width:520px){ #intro h1{font-size:24px;letter-spacing:7px;} }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div id="intro">
+  <div class="door-ico"></div>
+  <h1>记 忆 之 门</h1>
+  <div class="sub">年糕的星光庭院 · 推开门，只有你和它</div>
+  <button id="enterBtn" disabled>推 开 这 扇 门</button>
+  <div id="loadState">正在点亮记忆…</div>
+</div>
+
+<div id="flash"></div>
+
+<div id="hint">拖动环视四周 · 点击一张记忆，走近它</div>
+
+<button id="btnSleep"  class="corner-btn hidden">让它安睡</button>
+<button id="btnRelight" class="corner-btn hidden">重新点亮 ✦</button>
+<button id="btnTake"   class="corner-btn hidden">带走庭院 ⇩</button>
+
+<div id="focusCard">
+  <div class="fc-title"></div>
+  <div class="fc-date"></div>
+  <div class="fc-text"></div>
+  <div class="fc-video-note" style="display:none">视频为「点开才流的记忆」：播放一遍即止，不循环</div>
+  <div class="fc-back">返回庭院 ↩</div>
+</div>
+
+<div id="foot">
+  <span class="free-note">所有动作永久免费，无二次收费</span>
+  <span>样板说明：「年糕」为虚构示例，图片由 AI 生成 · 正式定制使用您上传的真实照片与视频 · 墨匠工坊 mojiang.ink</span>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ================= 数据 =================
+   video 字段：正式定制时填视频路径（如 "assets/memory1.mp4"）。
+   视频遵循「点开才流」：缩略态为静帧，点开（用户手势）才播放，
+   播完即止不循环，关闭即暂停并销毁播放器。 */
+var MEMORIES = [
+  { img:"assets/life.png",  video:null, title:"窗台上的午后", date:"2024.06.11", text:"阳光好的日子，它总蹲在窗台第三块砖的位置，尾巴垂下来，一晃一晃。我们叫它「监理」，因为整条街的鸟都要向它报到。", tint:0xffffff },
+  { img:"assets/memorial.png", video:null, title:"到家的第一天", date:"2019.05.02", text:"巴掌大的一团，藏在纸箱角落不敢出来。半夜偷偷把头搁在我手心——从那晚起，这双手就是它的床。", tint:0xfff1dc },
+  { img:"assets/life.png",  video:null, title:"一起看过的晚霞", date:"2023.09.18", text:"它不懂什么叫晚霞，只是我坐下，它就来。后来才发现，陪伴从来不需要懂，只需要在。", tint:0xfbe9d0 },
+  { img:"assets/memorial.png", video:null, title:"打盹的周末", date:"2025.01.26", text:"周六上午的沙发是它的。谁占谁让。它睡姿豪放，呼噜声像很远很远的小拖拉机。", tint:0xf3e6ff },
+  { img:"assets/life.png",  video:null, title:"最爱的小铃铛", date:"2022.11.08", text:"项圈换过三个，铃铛一直是原来那颗。听到铃响就知道它来了——比任何门铃都准。", tint:0xfff6e0 },
+  { img:"assets/memorial.png", video:null, title:"最后的拥抱", date:"2026.09.05", text:"最后那天，它把头搁在我手心里，像第一天那样。我知道它舍不得。好好睡，我们都好好的。", tint:0xf7e3d8 }
+];
+
+/* 宠物光形配置：正式定制 1–3 只，多只相位错开 120°、同色系不同明度 */
+var PETS = [
+  { name:"年糕", color:0xffd9a0, hi:0xffb86b, phase:0 }
+  // , { name:"…", color:0xffe4c4, hi:0xffc98e, phase:2.094 } ← 第二只示例（+120°）
+  // , { name:"…", color:0xffcfb0, hi:0xffab78, phase:4.189 } ← 第三只示例（+240°）
+];
+
+/* ================= 基础 ================= */
+var canvas   = document.getElementById("stage");
+var renderer, scene, camera;
+var state = "intro";                 // intro | entering | world | focus | farewell
+var tweens = [];
+var clock = new THREE.Clock();
+
+var TARGET   = new THREE.Vector3(0, 1.75, 0);   // 「她」= 中心锚点
+var camTheta = 0, camPhi = 1.42, camR = 4;      // 她站在中心，相机即她的眼位
+var lookAt   = TARGET.clone();
+var focusIdx = -1, focusLockUntil = 0;
+var orbit, panels = [], orbitSpeed = 0.03;      // 中景层慢速环流（像远处的河）
+var curSpeed = 0.03;
+var doorGroup, doorPivot, portalMat, petGroups = [], rings = [];
+var doorGlow, beamMat;
+var doorCrossed = false, wobble = 0, groundDip = 0, blurAmt = 0;
+var dimLevel = 1;                                // 聚焦时背景降暗系数
+var farewellActive = false;
+
+try {
+  renderer = new THREE.WebGLRenderer({ canvas:canvas, antialias:true });
+} catch(e) {
+  document.getElementById("loadState").textContent = "当前环境不支持 3D（WebGL），请换浏览器打开";
+  return;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+
+scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x161020, 0.07);   // 6m 外开始虚化（伪景深基准）
+var fogBase = 0.07;
+camera  = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 200);
+camera.position.set(0, 2.2, 15);
+camera.lookAt(lookAt);
+
+/* ================= 天穹（暮色偏暖但克制） ================= */
+var SKYU;
+var skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite:false,
+  uniforms:{ top:{value:new THREE.Color(0x1a1f3a)}, mid:{value:new THREE.Color(0x3a2f4a)}, bot:{value:new THREE.Color(0x3a2f4a)} },
+  vertexShader:"varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+  fragmentShader:"varying vec3 vP; uniform vec3 top,mid,bot; void main(){ float h=normalize(vP).y; vec3 c=h>0.0? mix(mid,top,smoothstep(0.0,0.7,h)) : mix(mid,bot,smoothstep(0.0,-0.4,h)); gl_FragColor=vec4(c,1.0); }"
+});
+SKYU = skyMat.uniforms;
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(70, 32, 15), skyMat));
+
+var SKY0 = { top:new THREE.Color(0x1a1f3a), mid:new THREE.Color(0x3a2f4a), bot:new THREE.Color(0x3a2f4a) };
+var SKYD = new THREE.Color(0x04030a);
+var skyDarkness = 0;
+function setSky(x){
+  skyDarkness = x;
+  SKYU.top.value.copy(SKY0.top).lerp(SKYD, x);
+  SKYU.mid.value.copy(SKY0.mid).lerp(SKYD, x);
+  SKYU.bot.value.copy(SKY0.bot).lerp(SKYD, x);
+}
+
+/* ================= 星星（1500 点暖白，微闪） ================= */
+var starMat;
+(function(){
+  var g = new THREE.BufferGeometry(), arr = [];
+  for (var i=0;i<1500;i++){
+    var t = Math.random()*Math.PI*2, p = Math.random()*Math.PI*0.48, r = 62;
+    arr.push(r*Math.sin(p)*Math.cos(t), r*Math.cos(p)+2, r*Math.sin(p)*Math.sin(t));
+  }
+  g.setAttribute("position", new THREE.Float32BufferAttribute(arr,3));
+  starMat = new THREE.PointsMaterial({ color:0xfff4e0, size:0.16, sizeAttenuation:true, transparent:true, opacity:0.75 });
+  scene.add(new THREE.Points(g, starMat));
+})();
+
+/* ================= 地面（微反射）与光环 ================= */
+var ground = new THREE.Mesh(
+  new THREE.CircleGeometry(46, 48),
+  new THREE.MeshStandardMaterial({ color:0x1c1526, roughness:0.6, metalness:0.15 })
+);
+ground.rotation.x = -Math.PI/2;
+scene.add(ground);
+
+[[2.4,0.10],[3.8,0.07],[5.6,0.05]].forEach(function(cfg, i){
+  var ring = new THREE.Mesh(
+    new THREE.RingGeometry(cfg[0]-0.02, cfg[0]+0.02, 96),
+    new THREE.MeshBasicMaterial({ color:0x9a7fc0, transparent:true, opacity:cfg[1], blending:THREE.AdditiveBlending, side:THREE.DoubleSide })
+  );
+  ring.rotation.x = -Math.PI/2; ring.position.y = 0.01; ring.userData.pulse = i*1.3;
+  rings.push(ring); scene.add(ring);
+});
+
+/* ================= 体积光（sprite 近似 god-ray，不硬做散射） ================= */
+function glowTexture(inner, outer){
+  var cv=document.createElement("canvas"); cv.width=cv.height=128;
+  var cx=cv.getContext("2d");
+  var g=cx.createRadialGradient(64,64,4,64,64,62);
+  g.addColorStop(0,inner); g.addColorStop(1,outer);
+  cx.fillStyle=g; cx.fillRect(0,0,128,128);
+  return new THREE.CanvasTexture(cv);
+}
+var rayTex = glowTexture("rgba(255,236,200,0.55)","rgba(255,236,200,0)");
+[[-6,9,-4,26,0.13],[3,7,6,18,0.08]].forEach(function(cfg){
+  var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:rayTex, transparent:true, opacity:cfg[4], blending:THREE.AdditiveBlending, depthWrite:false }));
+  sp.position.set(cfg[0],cfg[1],cfg[2]); sp.scale.set(cfg[3],cfg[3],1);
+  scene.add(sp);
+});
+
+/* ================= 记忆之门（有重量：门扇绕轴旋转 + 门缝体积光） ================= */
+doorGroup = new THREE.Group();
+var frameMat = new THREE.MeshStandardMaterial({ color:0x3a2d1e, emissive:0xd9a860, emissiveIntensity:0.55, roughness:0.6 });
+[[0,2.55,0.14,0.2],[0,0.15,0.14,0.2]].forEach(function(p){
+  var m = new THREE.Mesh(new THREE.BoxGeometry(2.6, p[2], p[3]), frameMat); m.position.set(p[0],p[1],0); doorGroup.add(m);
+});
+[[-1.2,1.35],[1.2,1.35]].forEach(function(p){
+  var m = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.7, 0.2), frameMat); m.position.set(p[0],p[1],0); doorGroup.add(m);
+});
+/* 门扇：铰链在左柱，绕轴旋转开合 */
+doorPivot = new THREE.Group(); doorPivot.position.set(-1.2, 0.15, 0);
+var panelMat = new THREE.MeshStandardMaterial({ color:0x4a3826, emissive:0x2a1f12, emissiveIntensity:0.4, roughness:0.75 });
+var doorPanel = new THREE.Mesh(new THREE.BoxGeometry(2.3, 2.5, 0.08), panelMat);
+doorPanel.position.set(1.15, 1.35, 0); doorPivot.add(doorPanel);
+doorGroup.add(doorPivot);
+/* 门缝泄出的体积光 */
+portalMat = new THREE.MeshBasicMaterial({ color:0xffd9a0, transparent:true, opacity:0.0, blending:THREE.AdditiveBlending, side:THREE.DoubleSide });
+var portal = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.6), portalMat); portal.position.y = 1.4; doorGroup.add(portal);
+beamMat = new THREE.SpriteMaterial({ map:rayTex, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false });
+var beam = new THREE.Sprite(beamMat); beam.position.set(0, 1.6, 1.2); beam.scale.set(3.6, 3.0, 1); doorGroup.add(beam);
+doorGlow = new THREE.PointLight(0xd9a860, 1.4, 10); doorGlow.position.set(0,1.8,0.6); doorGroup.add(doorGlow);
+doorGroup.position.set(0,0,7.5);
+scene.add(doorGroup);
+
+/* ================= 中景层：记忆照片（河一样流过，慢） ================= */
+orbit = new THREE.Group(); scene.add(orbit);
+var manager = new THREE.LoadingManager();
+var loader  = new THREE.TextureLoader(manager);
+loader.setCrossOrigin("anonymous");
+
+function makeLabel(text){
+  var cv = document.createElement("canvas"); cv.width = 512; cv.height = 112;
+  var cx = cv.getContext("2d");
+  cx.font = '500 44px "Noto Serif SC","Songti SC",serif';
+  cx.fillStyle = "rgba(242,236,228,0.92)";
+  cx.textAlign = "center"; cx.textBaseline = "middle";
+  cx.shadowColor = "rgba(0,0,0,0.8)"; cx.shadowBlur = 10;
+  cx.fillText(text, 256, 56);
+  var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:new THREE.CanvasTexture(cv), transparent:true, opacity:0.95, depthWrite:false }));
+  sp.scale.set(2.1, 0.46, 1);
+  return sp;
+}
+
+MEMORIES.forEach(function(mem, i){
+  var grp = new THREE.Group(); grp.userData.idx = i; grp.userData.baseScale = 1;
+  var imgMat = new THREE.MeshBasicMaterial({ map:loader.load(mem.img), transparent:true, opacity:0, color:mem.tint });
+  var photo = new THREE.Mesh(new THREE.PlaneGeometry(2.25, 1.75), imgMat);
+  photo.userData.idx = i; grp.add(photo);
+  grp.userData.photoTex = imgMat.map;            // 关闭视频后回退用
+
+  var backMat = new THREE.MeshBasicMaterial({ color:0x2b2338, transparent:true, opacity:0 });
+  var back = new THREE.Mesh(new THREE.PlaneGeometry(2.45, 1.95), backMat);
+  back.position.z = -0.03; grp.add(back);
+
+  var label = makeLabel("「" + mem.title + "」");
+  label.position.y = -1.28; label.material.opacity = 0; grp.add(label);
+
+  /* 中景层：半径 4.0–5.0m，高度 ±1.0m，比宠物慢 */
+  var a = i / MEMORIES.length * Math.PI * 2;
+  var r = 4.2 + (i % 3) * 0.4;
+  grp.position.set(Math.cos(a)*r, 1.75 + Math.sin(a*3)*1.0, Math.sin(a)*r);
+  grp.userData.baseY = grp.position.y;
+  grp.userData.floatPhase = Math.random()*Math.PI*2;   // ±5cm 漂浮，周期 6s，相位随机
+  grp.lookAt(TARGET);
+  orbit.add(grp); panels.push(grp);
+});
+
+manager.onLoad = function(){
+  document.getElementById("enterBtn").disabled = false;
+  document.getElementById("loadState").textContent = "记忆已点亮";
+};
+manager.onError = function(){
+  document.getElementById("loadState").textContent = "部分图片未能加载，仍可进入查看";
+  document.getElementById("enterBtn").disabled = false;
+};
+
+/* ================= 近景层：宠物光形（禁写实——光聚成的，可辨认但不可信） =================
+   轮廓取自生前剪影（样板用内置坐猫剪影；正式版 makeSilhouetteFromImage 从用户照片提取）。
+   内部 = 流动光；无眼珠、无毛发、无叫声。呼吸 4 秒一息。 */
+function makeCatSilhouette(){
+  var cv=document.createElement("canvas"); cv.width=cv.height=256;
+  var cx=cv.getContext("2d");
+  cx.fillStyle="#fff";
+  /* 身体（竖椭圆，坐姿） */
+  cx.save(); cx.translate(122,158); cx.rotate(-0.12);
+  cx.beginPath(); cx.ellipse(0,0,46,72,0,0,Math.PI*2); cx.fill(); cx.restore();
+  /* 头 */
+  cx.beginPath(); cx.arc(152,74,36,0,Math.PI*2); cx.fill();
+  /* 双耳 */
+  cx.beginPath(); cx.moveTo(130,50); cx.lineTo(118,12); cx.lineTo(148,40); cx.closePath(); cx.fill();
+  cx.beginPath(); cx.moveTo(168,44); cx.lineTo(188,14); cx.lineTo(190,50); cx.closePath(); cx.fill();
+  /* 前腿 */
+  cx.beginPath(); cx.ellipse(108,214,14,26,0,0,Math.PI*2); cx.fill();
+  /* 尾巴（沿弧线摆圆） */
+  for (var i=0;i<=9;i++){
+    var tt=i/9, ang=-0.9+tt*1.8, rr=58;
+    cx.beginPath();
+    cx.arc(122+Math.cos(ang)*rr*0.9, 190+Math.sin(ang)*rr*0.55, 9-tt*3, 0, Math.PI*2);
+    cx.fill();
+  }
+  return cv;
+}
+/* 边缘亮层：剪影外扩光晕挖空内部 */
+function makeRim(sil){
+  var cv=document.createElement("canvas"); cv.width=cv.height=256;
+  var cx=cv.getContext("2d");
+  cx.shadowColor="rgba(255,255,255,1)"; cx.shadowBlur=12;
+  cx.drawImage(sil,0,0);
+  cx.shadowBlur=0;
+  cx.globalCompositeOperation="destination-out";
+  cx.drawImage(sil,0,0);
+  return cv;
+}
+var silCanvas = makeCatSilhouette();
+var silTex = new THREE.CanvasTexture(silCanvas);
+var rimTex = new THREE.CanvasTexture(makeRim(silCanvas));
+
+var petUniforms = [];
+PETS.forEach(function(pet, pi){
+  var uni = {
+    uSil:{value:silTex}, uRim:{value:rimTex}, uTime:{value:0},
+    uGlow:{value:1.0}, uAlpha:{value:0.0},
+    uColor:{value:new THREE.Color(pet.color)}, uHi:{value:new THREE.Color(pet.hi)}
+  };
+  petUniforms.push(uni);
+  var mat = new THREE.ShaderMaterial({
+    uniforms: uni, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide,
+    vertexShader:"varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+    fragmentShader:
+      "varying vec2 vUv; uniform sampler2D uSil,uRim; uniform float uTime,uGlow,uAlpha; uniform vec3 uColor,uHi;" +
+      "void main(){" +
+      "  float a = texture2D(uSil, vUv).a;" +
+      "  if (a < 0.02) discard;" +
+      "  float n = 0.5 + 0.28*sin(vUv.y*11.0 + uTime*0.14 + sin(vUv.x*7.0 + uTime*0.09)*1.2)" +
+      "          + 0.22*sin(vUv.x*13.0 - vUv.y*9.0 + uTime*0.06);" +
+      "  vec3 col = uColor * (0.52 + 0.42*n);" +
+      "  col = mix(col, uHi, 0.28*n);" +
+      "  float rim = texture2D(uRim, vUv).a;" +
+      "  col += uHi * rim * 1.7;" +
+      "  gl_FragColor = vec4(col * uGlow, a * (0.82 + 0.18*uGlow) * uAlpha);" +
+      "}"
+  });
+  var grp = new THREE.Group();
+  var mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.05), mat);
+  grp.add(mesh);
+  /* 边缘粒子逸散：让它是「光聚成的」 */
+  var pn = 90, ppos = new Float32Array(pn*3), pvel = [];
+  for (var i=0;i<pn;i++){
+    var a=Math.random()*Math.PI*2, r=Math.random()*0.45;
+    ppos[i*3]=Math.cos(a)*r; ppos[i*3+1]=Math.random()*0.9; ppos[i*3+2]=Math.sin(a)*r*0.4;
+    pvel.push(0.02+Math.random()*0.05);
+  }
+  var pg = new THREE.BufferGeometry();
+  pg.setAttribute("position", new THREE.BufferAttribute(ppos,3));
+  var pmat = new THREE.PointsMaterial({ color:pet.hi, size:0.045, transparent:true, opacity:0.7, blending:THREE.AdditiveBlending, depthWrite:false });
+  var pts = new THREE.Points(pg, pmat);
+  grp.add(pts);
+  grp.userData = { mesh:mesh, pts:pts, pg:pg, ppos:ppos, pvel:pvel, uni:uni, phase:pet.phase, pi:pi };
+  grp.visible = false;
+  scene.add(grp); petGroups.push(grp);
+});
+var petDim = 1, petSpeedFactor = 1, scatterBoost = 1, scatterMode = "orbit";
+function updatePets(dt, t){
+  petGroups.forEach(function(grp){
+    if (!grp.visible) return;
+    var u = grp.userData;
+    /* 椭圆轨道 + 噪声扰动：偶尔靠近她、偶尔远离，不机械匀速 */
+    var speed = orbitSpeed*2.6*petSpeedFactor;                       // 近景层 0.06–0.10 rad/s
+    var th = u.phase + t*speed + Math.sin(t*0.11 + u.phase)*0.5;
+    var rr = 2.15 + 0.45*Math.sin(t*0.13 + u.phase*2.0);             // 1.8–2.5m
+    grp.position.set(Math.cos(th)*rr, 1.15 + 0.3*Math.sin(t*0.21 + u.phase), Math.sin(th)*rr);
+    /* billboard 面向相机 + 整体朝向微调（±15°，不做骨骼动画） */
+    u.mesh.quaternion.copy(camera.quaternion);
+    u.mesh.rotation.z = Math.sin(t*0.4 + u.phase)*0.10;
+    if (!farewellActive) u.uni.uGlow.value = (0.7 + 0.3*(0.5+0.5*Math.sin(t*Math.PI/2 + u.phase)));  // 呼吸：4 秒一息
+    u.uni.uGlow.value *= petDim;                                     // 聚焦降暗 / 送别渐暗
+    u.uni.uTime.value = t;
+    /* 边缘粒子逸散（送别时速率拉高 / 转升空） */
+    var arr = u.ppos, boost = scatterBoost;
+    for (var i=0;i<arr.length;i+=3){
+      arr[i]   += u.pvel[i/3|0]*boost*dt*(scatterMode==="rise"?0.4:1.6);
+      arr[i+1] += u.pvel[i/3|0]*boost*dt*(scatterMode==="rise"?3.2:0.8);
+      arr[i+2] += u.pvel[i/3|0]*boost*dt*0.5;
+      var dx=arr[i], dy=arr[i+1]-0.45, dz=arr[i+2];
+      if (Math.sqrt(dx*dx+dy*dy+dz*dz) > (scatterMode==="rise"?2.5:0.85)){
+        var a=Math.random()*Math.PI*2, r=Math.random()*0.3;
+        arr[i]=Math.cos(a)*r; arr[i+1]=Math.random()*0.5; arr[i+2]=Math.sin(a)*r*0.4;
+      }
+    }
+    u.pg.attributes.position.needsUpdate = true;
+  });
+}
+
+/* ================= 浮尘（缓慢上升，两档尺寸近似随机透明度） ================= */
+var dustBatches = [];
+[[1200,0.035,0.25],[800,0.06,0.4]].forEach(function(cfg){
+  var n=cfg[0], g=new THREE.BufferGeometry(), arr=new Float32Array(n*3), vel=new Float32Array(n);
+  for (var i=0;i<n;i++){
+    var a=Math.random()*Math.PI*2, r=Math.random()*10+0.5;
+    arr[i*3]=Math.cos(a)*r; arr[i*3+1]=Math.random()*5+0.2; arr[i*3+2]=Math.sin(a)*r;
+    vel[i]=0.05+Math.random()*0.1;
+  }
+  g.setAttribute("position", new THREE.BufferAttribute(arr,3));
+  var pts = new THREE.Points(g, new THREE.PointsMaterial({ color:0xd9c9a8, size:cfg[1], transparent:true, opacity:cfg[2], blending:THREE.AdditiveBlending, depthWrite:false }));
+  scene.add(pts); dustBatches.push({ pts:pts, arr:arr, vel:vel, n:n });
+});
+function updateDustRise(dt){
+  dustBatches.forEach(function(b){
+    for (var i=0;i<b.n;i++){
+      b.arr[i*3+1] += b.vel[i]*dt;
+      if (b.arr[i*3+1] > 5.4) b.arr[i*3+1] = 0.2;
+    }
+    b.pts.geometry.attributes.position.needsUpdate = true;
+  });
+}
+
+var ambient = new THREE.AmbientLight(0x8a7fa0, 0.5); scene.add(ambient);
+var moon = new THREE.DirectionalLight(0xa795c9, 0.55); moon.position.set(-6, 10, -4); scene.add(moon);
+var moonBase = 0.55;
+
+/* ================= 落樱（穿越扑面流 / 庭院缓落 双模式） ================= */
+function petalTexture(){
+  var cv = document.createElement("canvas"); cv.width = cv.height = 64;
+  var cx = cv.getContext("2d");
+  var g = cx.createRadialGradient(30,28,3,32,32,26);
+  g.addColorStop(0,   "rgba(255,225,232,0.98)");
+  g.addColorStop(0.6, "rgba(255,183,199,0.85)");
+  g.addColorStop(1,   "rgba(255,160,185,0)");
+  cx.fillStyle = g; cx.beginPath(); cx.ellipse(32,32,13,21,0.5,0,Math.PI*2); cx.fill();
+  return new THREE.CanvasTexture(cv);
+}
+var petalMode = "off";
+var petals, petalPos, petalSpd, PET_N = 650;
+(function(){
+  var g = new THREE.BufferGeometry();
+  petalPos = new Float32Array(PET_N*3); petalSpd = new Float32Array(PET_N);
+  for (var i=0;i<PET_N;i++){
+    var k=i*3, r=1.5+Math.random()*7.5, a=Math.random()*Math.PI*2;
+    petalPos[k]=Math.cos(a)*r; petalPos[k+1]=Math.random()*7; petalPos[k+2]=Math.sin(a)*r;
+    petalSpd[i]=10+Math.random()*9;
+  }
+  g.setAttribute("position", new THREE.BufferAttribute(petalPos,3));
+  petals = new THREE.Points(g, new THREE.PointsMaterial({ size:0.3, map:petalTexture(), transparent:true, opacity:0.92, depthWrite:false }));
+  petals.visible = false; scene.add(petals);
+})();
+
+/* ================= 隧道星尘（向身后飞逝） ================= */
+var tunnel, tunPos, tunSpd, TUN_N = 520;
+(function(){
+  var g = new THREE.BufferGeometry();
+  tunPos = new Float32Array(TUN_N*3); tunSpd = new Float32Array(TUN_N);
+  for (var i=0;i<TUN_N;i++){
+    var k=i*3, a=Math.random()*Math.PI*2, r=0.8+Math.random()*1.8;
+    tunPos[k]=Math.cos(a)*r; tunPos[k+1]=(Math.random()*2-1)*2.2; tunPos[k+2]=Math.random()*20-5;
+    tunSpd[i]=15+Math.random()*10;
+  }
+  g.setAttribute("position", new THREE.BufferAttribute(tunPos,3));
+  tunnel = new THREE.Points(g, new THREE.PointsMaterial({ color:0x9a8fc0, size:0.09, transparent:true, opacity:0.75, blending:THREE.AdditiveBlending, depthWrite:false }));
+  tunnel.visible = false; scene.add(tunnel);
+})();
+
+function updateStreams(dt, t){
+  var cp = camera.position, i, k;
+  if (tunnel.visible){
+    for (i=0;i<TUN_N;i++){
+      k=i*3; tunPos[k+2]+=tunSpd[i]*dt;
+      if (tunPos[k+2] > cp.z+2){
+        var a=Math.random()*Math.PI*2, r=0.8+Math.random()*1.8;
+        tunPos[k]=cp.x+Math.cos(a)*r; tunPos[k+1]=cp.y+(Math.random()*2-1)*2.2; tunPos[k+2]=cp.z-9-Math.random()*7;
+      }
+    }
+    tunnel.geometry.attributes.position.needsUpdate = true;
+  }
+  if (petals.visible){
+    if (petalMode === "rush"){
+      for (i=0;i<PET_N;i++){
+        k=i*3; petalPos[k+2]+=petalSpd[i]*dt;
+        if (petalPos[k+2] > cp.z+2.5){
+          petalPos[k]=cp.x+(Math.random()*2-1)*3.2;
+          petalPos[k+1]=cp.y+(Math.random()*2-1)*2.6;
+          petalPos[k+2]=cp.z-10-Math.random()*9;
+        }
+      }
+    } else {
+      for (i=0;i<PET_N;i++){
+        k=i*3;
+        petalPos[k+1]-=0.55*dt;
+        petalPos[k]+=Math.sin(t*0.9+i*1.7)*0.12*dt;
+        if (petalPos[k+1] < 0.1){
+          var r=1.5+Math.random()*7.5, a=Math.random()*Math.PI*2;
+          petalPos[k]=Math.cos(a)*r; petalPos[k+1]=6.5+Math.random()*1.5; petalPos[k+2]=Math.sin(a)*r;
+        }
+      }
+    }
+    petals.geometry.attributes.position.needsUpdate = true;
+  }
+}
+
+/* ================= 音效（WebAudio 合成：嗡鸣 + 风噪 + 门轴吱呀） ================= */
+var AUD = { ctx:null, master:null, wind:null };
+function initAudio(){
+  if (AUD.ctx) { if (AUD.ctx.state === "suspended") AUD.ctx.resume(); return; }
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var ctx = AUD.ctx = new AC();
+    var master = AUD.master = ctx.createGain();
+    master.gain.value = 0; master.connect(ctx.destination);
+    [[55,0.12],[110.5,0.05]].forEach(function(cfg){
+      var o=ctx.createOscillator(); o.type="sine"; o.frequency.value=cfg[0];
+      var g=ctx.createGain(); g.gain.value=cfg[1];
+      o.connect(g); g.connect(master); o.start();
+    });
+    var len=ctx.sampleRate*2, buf=ctx.createBuffer(1,len,ctx.sampleRate), d=buf.getChannelData(0);
+    for (var i=0;i<len;i++) d[i]=Math.random()*2-1;
+    var src=ctx.createBufferSource(); src.buffer=buf; src.loop=true;
+    var lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=320;
+    var wg=AUD.wind=ctx.createGain(); wg.gain.value=0;
+    src.connect(lp); lp.connect(wg); wg.connect(master); src.start();
+  } catch(e){}
+}
+function audioTo(gain, windGain, dur){
+  if (!AUD.ctx) return;
+  var t0=AUD.ctx.currentTime;
+  AUD.master.gain.cancelScheduledValues(t0); AUD.master.gain.setValueAtTime(AUD.master.gain.value, t0);
+  AUD.master.gain.linearRampToValueAtTime(gain, t0+dur);
+  AUD.wind.gain.cancelScheduledValues(t0); AUD.wind.gain.setValueAtTime(AUD.wind.gain.value, t0);
+  AUD.wind.gain.linearRampToValueAtTime(windGain, t0+dur);
+}
+function audioSilence(){
+  if (!AUD.ctx) return;
+  var t0=AUD.ctx.currentTime;
+  AUD.master.gain.cancelScheduledValues(t0); AUD.master.gain.setValueAtTime(0, t0);
+}
+/* 门轴低频吱呀：窄带噪声频率下滑 */
+function doorCreakSfx(){
+  if (!AUD.ctx) return;
+  try {
+    var ctx=AUD.ctx, t0=ctx.currentTime;
+    var len=ctx.sampleRate*0.9, buf=ctx.createBuffer(1,len,ctx.sampleRate), d=buf.getChannelData(0);
+    for (var i=0;i<len;i++) d[i]=Math.random()*2-1;
+    var src=ctx.createBufferSource(); src.buffer=buf;
+    var bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.Q.value=18;
+    bp.frequency.setValueAtTime(160,t0); bp.frequency.linearRampToValueAtTime(85,t0+0.8);
+    var g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.linearRampToValueAtTime(0.5,t0+0.15);
+    g.gain.linearRampToValueAtTime(0.0001,t0+0.85);
+    src.connect(bp); bp.connect(g); g.connect(AUD.master);
+    src.start(t0); src.stop(t0+0.9);
+  } catch(e){}
+}
+
+/* ================= 补间工具 ================= */
+function tween(dur, onU, onDone, ease){
+  tweens.push({ t:0, dur:dur, onU:onU, onDone:onDone||null, ease:ease||function(x){ return x<0.5 ? 2*x*x : 1-Math.pow(-2*x+2,2)/2; } });
+}
+function stepTweens(dt){
+  for (var i=tweens.length-1; i>=0; i--){
+    var tw = tweens[i]; tw.t += dt;
+    var x = Math.min(tw.t/tw.dur, 1);
+    tw.onU(tw.ease(x));
+    if (x >= 1){ tweens.splice(i,1); if (tw.onDone) tw.onDone(); }
+  }
+}
+function applyBlur(){ canvas.style.filter = blurAmt > 0.02 ? ("blur("+blurAmt.toFixed(2)+"px)") : ""; }
+
+/* ================= 交互 ================= */
+var dragging=false, moved=0, px=0, py=0;
+canvas.addEventListener("pointerdown", function(e){ dragging=true; moved=0; px=e.clientX; py=e.clientY; });
+window.addEventListener("pointermove", function(e){
+  if (!dragging || state!=="world") return;      // 穿越/聚焦/送别期间禁用轨道拖拽
+  var dx=e.clientX-px, dy=e.clientY-py; moved += Math.abs(dx)+Math.abs(dy);
+  camTheta -= dx*0.004; camPhi = Math.min(1.58, Math.max(1.0, camPhi - dy*0.003));
+  px=e.clientX; py=e.clientY;
+});
+window.addEventListener("pointerup", function(e){
+  if (!dragging) return; dragging=false;
+  if (moved < 8) handleClick(e);
+});
+window.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && state === "focus") unfocus();
+});
+
+var raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function handleClick(e){
+  if (state === "entering"){ skipEnter(); return; }
+  if (state === "world"){
+    if (performance.now() < focusLockUntil) return;          // 飞行动画结束后再挂拾取，防误触
+    ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1);
+    raycaster.setFromCamera(ndc, camera);
+    var hits = raycaster.intersectObjects(panels, true);
+    for (var i=0;i<hits.length;i++){
+      var o = hits[i].object;
+      while (o && o.userData.idx === undefined) o = o.parent;
+      if (o){ focusMemory(o.userData.idx); return; }
+    }
+  } else if (state === "focus"){
+    if (performance.now() < focusLockUntil) return;
+    unfocus();
+  }
+}
+
+/* ---------- 四幕进入序列 ---------- */
+var flashEl = document.getElementById("flash");
+
+document.getElementById("enterBtn").addEventListener("click", function(){
+  if (state !== "intro") return;
+  state = "entering";
+  document.getElementById("intro").classList.add("gone");
+  initAudio();
+  audioTo(0.35, 0.08, 1.0);
+  doorCreakSfx();
+  /* 幕① 推门（1s）：门扇绕轴旋转 0→95°，门缝体积光渐强，相机缓步推近 */
+  var fromR = 15;
+  tween(1.0, function(x){
+    camR = fromR + (13.8 - fromR)*x;
+    doorPivot.rotation.y = 1.66*x;                          // 95°，往庭院里开
+    portalMat.opacity = 0.9*x;
+    beamMat.opacity = 0.35*x;
+    doorGlow.intensity = 1.4 + 2.8*x;
+  }, beginAct2);
+});
+
+function beginAct2(){
+  /* 幕② 隧道（2.5s）：世界压暗，星尘飞逝，视野拉开，穿门模糊攀升 */
+  panels.forEach(function(p){ p.visible = false; });
+  petGroups.forEach(function(g){ g.visible = false; });
+  rings.forEach(function(r){ r.visible = false; });
+  tunnel.visible = true;
+  audioTo(0.5, 0.5, 2.3);
+  tween(2.5, function(x){
+    camR = 13.8 + (7.2 - 13.8)*x;
+    camera.fov = 55 + (85 - 55)*x; camera.updateProjectionMatrix();
+    wobble = x;
+    blurAmt = 3.0*x; applyBlur();
+    var dk = Math.min(1, x*1.4);
+    setSky(dk);
+    scene.fog.density = fogBase + (0.13 - fogBase)*dk;
+    if (!doorCrossed && camR < 7.6){
+      doorCrossed = true;
+      portalMat.opacity = 1.0;
+      tween(0.25, function(y){ portalMat.opacity = 1.0*(1-y); }, function(){ doorGroup.visible = false; });
+    }
+  }, beginAct3);
+}
+
+function beginAct3(){
+  /* 幕③ 樱花扑面（3s）：花瓣冲来擦过镜头，视野最广，音最强 */
+  petalMode = "rush"; petals.visible = true;
+  var cp = camera.position;
+  for (var i=0;i<PET_N;i++){
+    var k=i*3;
+    petalPos[k]  =cp.x+(Math.random()*2-1)*3.2;
+    petalPos[k+1]=cp.y+(Math.random()*2-1)*2.6;
+    petalPos[k+2]=cp.z-5-Math.random()*13;
+  }
+  audioTo(0.85, 0.9, 2.8);
+  tween(3.0, function(x){
+    camR = 7.2 + (4.0 - 7.2)*x;
+    camera.fov = 85 + (110 - 85)*x; camera.updateProjectionMatrix();
+    blurAmt = 3.0 - 1.2*x; applyBlur();
+  }, land);
+}
+
+function skipEnter(){ tweens.length = 0; land(); }
+
+function land(){
+  if (state !== "entering") return;
+  /* 幕④ 落地：跨门槛顿感（下沉 20cm 弹性回弹）→ 白闪 → 骤静 → 雾散浮现 */
+  tweens.length = 0;
+  state = "world";
+  camR = 4.0; wobble = 0; doorCrossed = true;
+  doorGroup.visible = false; tunnel.visible = false;
+  panels.forEach(function(p){ p.visible = true; });
+  petGroups.forEach(function(g){ g.visible = true; });
+  rings.forEach(function(r){ r.visible = true; });
+  petalMode = "fall";
+  audioSilence();
+  var f0 = scene.fog.density, d0 = skyDarkness;
+  /* 跨过门槛：脚下落地顿感（spring 下沉 20cm 再回弹） */
+  tween(0.4, function(x){ groundDip = -0.22*Math.sin(Math.PI*x)*(1+0.15*Math.sin(2*Math.PI*x)); }, function(){ groundDip = 0; });
+  /* 门光熄灭 + 穿门模糊回落（D 段定格） */
+  tween(1.0, function(x){ blurAmt = 1.8*(1-x); applyBlur(); });
+  flashEl.style.transition = "none"; flashEl.style.opacity = "1";
+  setTimeout(function(){
+    flashEl.style.transition = "opacity 1.35s ease-out"; flashEl.style.opacity = "0";
+    setTimeout(function(){ audioTo(0.32, 0.1, 2.5); }, 900);
+  }, 90);
+  camera.fov = 110; camera.updateProjectionMatrix();
+  tween(0.28, function(x){ camera.fov = 110 + (60 - 110)*x; camera.updateProjectionMatrix(); }, function(){
+    tween(0.9, function(x){ camera.fov = 60 + (55 - 60)*x; camera.updateProjectionMatrix(); });
+  });
+  tween(1.2, function(x){
+    scene.fog.density = f0 + (fogBase - f0)*x;
+    setSky(d0*(1-x));
+  });
+  tween(1.0, function(x){
+    panels.forEach(function(p){ p.children.forEach(function(ch){
+      if (ch.material){
+        ch.material.opacity = x*(ch.userData.idx===undefined ? 0.95 : 1);
+        if (!ch.material.userData) ch.material.userData = {};
+        ch.material.userData.baseOpacity = ch.material.opacity;
+      }
+    }); });
+    petGroups.forEach(function(g){ g.userData.uni.uAlpha.value = x; });
+  });
+  focusLockUntil = performance.now() + 1600;
+  document.getElementById("btnSleep").classList.remove("hidden");
+  document.getElementById("btnTake").classList.remove("hidden");
+  setTimeout(function(){ document.getElementById("hint").classList.add("show"); }, 1500);
+}
+
+/* ---------- 聚焦一张记忆（飞近 1.2s → 放大 → 底卡 → 背景降暗 40%） ---------- */
+var curVideo = null;
+function focusMemory(idx){
+  state = "focus"; focusIdx = idx;
+  focusLockUntil = performance.now() + 1200;
+  var grp = panels[idx];
+  var world = new THREE.Vector3(); grp.getWorldPosition(world);
+  var dir = world.clone().sub(TARGET).normalize();
+  var camPos = TARGET.clone().add(dir.clone().multiplyScalar(2.6)); camPos.y = 1.75;
+  var startPos = camera.position.clone();
+  var startLook = lookAt.clone();
+  tween(1.2, function(x){
+    camera.position.lerpVectors(startPos, camPos, x);
+    lookAt.lerpVectors(startLook, world, x);
+  });
+  tween(1.0, function(x){ curSpeed = orbitSpeed*(1-x); grp.scale.setScalar(1 + 0.45*x); });
+  tween(0.8, function(x){ dimLevel = 1 - 0.4*x; });
+  var mem = MEMORIES[idx];
+  var card = document.getElementById("focusCard");
+  card.querySelector(".fc-title").textContent = "「" + mem.title + "」";
+  card.querySelector(".fc-date").textContent  = mem.date + " · 与它在一起的日子";
+  card.querySelector(".fc-text").textContent  = mem.text;
+  var vnote = card.querySelector(".fc-video-note");
+  /* 视频「点开才流」：此处是用户手势回调的同步栈，play() 合法 */
+  if (mem.video){
+    try {
+      var vid = document.createElement("video");
+      vid.src = mem.video; vid.loop = false; vid.muted = false; vid.playsInline = true;
+      var photo = grp.children[0];
+      var vt = new THREE.VideoTexture(vid);
+      photo.material.map = vt; photo.material.needsUpdate = true;
+      curVideo = { vid:vid, grp:grp };
+      vid.play();
+      vnote.style.display = "block";
+    } catch(e){ vnote.style.display = "none"; }
+  } else {
+    vnote.style.display = "none";
+  }
+  card.classList.add("show");
+  document.getElementById("hint").textContent = "点击空白处或按 ESC 回到庭院";
+}
+function unfocus(){
+  if (focusIdx < 0) return;
+  var grp = panels[focusIdx]; focusIdx = -1;
+  focusLockUntil = performance.now() + 1200;
+  document.getElementById("focusCard").classList.remove("show");
+  /* 关闭即停、即销毁播放器 */
+  if (curVideo){
+    try { curVideo.vid.pause(); curVideo.vid.removeAttribute("src"); curVideo.vid.load(); } catch(e){}
+    var ph = curVideo.grp.children[0];
+    ph.material.map = curVideo.grp.userData.photoTex; ph.material.needsUpdate = true;
+    curVideo = null;
+  }
+  var startPos = camera.position.clone(), startLook = lookAt.clone();
+  var endPos = new THREE.Vector3(
+    TARGET.x + camR*Math.sin(camPhi)*Math.cos(camTheta),
+    TARGET.y + camR*Math.cos(camPhi),
+    TARGET.z + camR*Math.sin(camPhi)*Math.sin(camTheta)
+  );
+  tween(1.2, function(x){
+    camera.position.lerpVectors(startPos, endPos, x);
+    lookAt.lerpVectors(startLook, TARGET, x);
+  }, function(){ state = "world"; });
+  tween(1.0, function(x){ grp.scale.setScalar(1.45*(1-x) + 1*x); curSpeed = orbitSpeed*x; });
+  tween(0.8, function(x){ dimLevel = 0.6 + 0.4*x; });
+  document.getElementById("hint").textContent = "拖动环视四周 · 点击一张记忆，走近它";
+}
+document.querySelector("#focusCard .fc-back").addEventListener("click", function(e){ e.stopPropagation(); unfocus(); });
+
+/* ---------- 体面送别（允许告别，来去自由） ---------- */
+document.getElementById("btnSleep").addEventListener("click", function(){
+  if (state !== "world" || farewellActive) return;
+  state = "farewell"; farewellActive = true;
+  document.getElementById("hint").textContent = "它要睡了。记忆会一直留着。";
+  /* 0–2s 渐暗：亮度 1.0→0.3，游走变慢 */
+  tween(2.0, function(x){ petDim = 1 - 0.7*x; petSpeedFactor = 1 - 0.6*x; }, function(){
+    /* 2–4s 散形：粒子逸散速率拉高，轮廓解体 */
+    scatterBoost = 6;
+    tween(2.0, function(x){
+      petGroups.forEach(function(g){ g.userData.uni.uAlpha.value = 1 - 0.45*x; g.userData.mesh.scale.setScalar(1 - 0.2*x); });  // ShaderMaterial 走 uAlpha，opacity 无效
+      petDim = 0.3 - 0.25*x;
+    }, function(){
+      /* 4–6s 星尘：散成星尘升空，主光调暗 10%，归于安静 */
+      scatterMode = "rise";
+      petGroups.forEach(function(g){ g.userData.uni.uAlpha.value = 0; g.visible = false; });
+      tween(1.0, function(x){ moon.intensity = moonBase*(1 - 0.1*x); });
+      tween(2.5, function(x){ scatterBoost = 6 + 4*x; }, function(){
+        petGroups.forEach(function(g){ g.userData.pts.visible = false; });
+        farewellActive = false;
+        state = "world";
+        document.getElementById("btnSleep").classList.add("hidden");
+        document.getElementById("btnTake").classList.add("hidden");
+        document.getElementById("btnRelight").classList.remove("hidden");
+        document.getElementById("hint").textContent = "庭院安静了。随时可以再来。";
+      });
+    });
+  });
+});
+document.getElementById("btnRelight").addEventListener("click", function(){
+  if (state !== "world") return;
+  petDim = 1; petSpeedFactor = 1; scatterBoost = 1; scatterMode = "orbit";
+  moon.intensity = moonBase;
+  petGroups.forEach(function(g){
+    g.visible = true; g.userData.pts.visible = true;
+    g.userData.uni.uAlpha.value = 1; g.userData.uni.uGlow.value = 1;
+    g.userData.mesh.material.opacity = 1; g.userData.mesh.scale.setScalar(1);
+    var arr = g.userData.ppos;
+    for (var i=0;i<arr.length;i+=3){
+      var a=Math.random()*Math.PI*2, r=Math.random()*0.3;
+      arr[i]=Math.cos(a)*r; arr[i+1]=Math.random()*0.5; arr[i+2]=Math.sin(a)*r*0.4;
+    }
+    g.userData.pg.attributes.position.needsUpdate = true;
+  });
+  document.getElementById("btnRelight").classList.add("hidden");
+  document.getElementById("btnSleep").classList.remove("hidden");
+  document.getElementById("btnTake").classList.remove("hidden");
+  document.getElementById("hint").textContent = "它又亮起来了。拖动环视，或点击一张记忆。";
+});
+
+/* ---------- 双保险交付：带走庭院（导出离线包） ---------- */
+document.getElementById("btnTake").addEventListener("click", function(){
+  if (typeof JSZip === "undefined"){ alert("导出组件未能加载（CDN 不可达），请在联网状态下使用「带走庭院」。"); return; }
+  var btn = document.getElementById("btnTake");
+  var old = btn.textContent; btn.textContent = "正在打包…";
+  var THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js";
+  var TAG3 = '<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"><\/script>';
+  var TAGZ = '<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"><\/script>';
+  var jobs = [
+    /* 离线化：CDN script 标签改本地引用、剥掉 JSZip（导出包断网双击可开）。
+       注意：JS 字符串里的闭合标签必须写 <\/script>，否则 HTML 解析器会在此提前终止脚本块 */
+    fetch(location.href).then(function(r){ return r.text(); }).then(function(t){
+      var html = t.split(TAG3).join('<script src="./three.min.js"><\/script>').split(TAGZ).join('');
+      return { name:"memory-door.html", data:html };
+    }),
+    /* three.js 本体进包（约 700KB），导出包不再依赖 CDN */
+    fetch(THREE_URL).then(function(r){ return r.text(); }).then(function(t){ return { name:"three.min.js", data:t }; }),
+    fetch("assets/life.png").then(function(r){ return r.blob(); }).then(function(b){ return { name:"assets/life.png", data:b }; }),
+    fetch("assets/memorial.png").then(function(r){ return r.blob(); }).then(function(b){ return { name:"assets/memorial.png", data:b }; })
+  ];
+  Promise.all(jobs).then(function(files){
+    var zip = new JSZip();
+    files.forEach(function(f){ zip.file(f.name, f.data); });
+    return zip.generateAsync({ type:"blob" });
+  }).then(function(blob){
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "memory-door.zip";
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+    btn.textContent = old;
+  }).catch(function(){
+    alert("打包失败：请确认通过网页访问（http://…）而非本地双击打开，再试一次。");
+    btn.textContent = old;
+  });
+});
+
+/* ================= 主循环 ================= */
+function animate(){
+  requestAnimationFrame(animate);
+  var dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  stepTweens(dt);
+
+  if (state === "world" || state === "focus" || state === "farewell"){
+    curSpeed += (orbitSpeed*((state==="focus")?0:1) - curSpeed)*0.02;
+    orbit.rotation.y += curSpeed*dt;
+  }
+  if (state === "intro" || state === "world" || state === "entering" || state === "farewell"){
+    camera.position.set(
+      TARGET.x + camR*Math.sin(camPhi)*Math.cos(camTheta),
+      TARGET.y + camR*Math.cos(camPhi),
+      TARGET.z + camR*Math.sin(camPhi)*Math.sin(camTheta)
+    );
+    lookAt.lerp(TARGET, state === "entering" ? 0.05 : 0.08);
+  }
+  if (state === "entering" && wobble > 0){
+    camera.position.x += Math.sin(t*6.3)*0.06*wobble;
+    camera.position.y += Math.sin(t*4.7 + 1.3)*0.05*wobble;
+  }
+  if (groundDip !== 0) camera.position.y += groundDip;     // 跨门槛的落地顿感
+  camera.lookAt(lookAt);
+
+  /* 照片：默认轻微漂浮（±5cm，周期 6s，相位随机），不旋转 */
+  panels.forEach(function(p){
+    if (p.userData.idx === focusIdx) return;         // 被聚焦的照片本身不降暗
+    p.position.y = p.userData.baseY + 0.05*Math.sin(t*Math.PI/3 + p.userData.floatPhase);
+    p.children.forEach(function(ch){
+      if (ch.material && ch.material.userData && ch.material.userData.baseOpacity !== undefined)
+        ch.material.opacity = ch.material.userData.baseOpacity * dimLevel;
+    });
+  });
+
+  /* 庭院生命感 */
+  starMat.opacity = 0.72 + 0.08*Math.sin(t*0.5);
+  rings.forEach(function(r){ r.material.opacity = (0.04 + 0.05*(0.5+0.5*Math.sin(t*0.8+r.userData.pulse))) * dimLevel; });
+  updateDustRise(dt);
+  updatePets(dt, t);
+  updateStreams(dt, t);
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener("resize", function(){
+  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+})();
+</script>
+</body>
+</html>
