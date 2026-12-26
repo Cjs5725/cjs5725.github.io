@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>年糕的小灵堂 · 纪念页样板 | 墨匠工坊</title>
+<meta name="description" content="为逝去毛孩子定制的线上灵堂样板页：AI 复原纪念画、留言思念、离线包可带走、一次性交付。">
+<style>
+:root{
+  --bg:#26202B; --card:#332B3C; --line:#4A4056; --ink:#F2ECE4;
+  --muted:#A79FB0; --dim:#7A7288; --gold:#D9A860; --brand:#B24A32;
+  --mono:"Geist Mono",ui-monospace,Consolas,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#17131C;color:var(--ink);font-family:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;justify-content:center;min-height:100vh;padding:24px 12px}
+.page{width:100%;max-width:420px;background:var(--bg);border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5);position:relative}
+/* 樱花瓣 */
+.petal{position:absolute;top:-24px;width:14px;height:14px;background:radial-gradient(circle at 35% 35%,#F6CBD6,#EFA9BC);border-radius:14px 2px 14px 2px;opacity:0;pointer-events:none;z-index:3;animation:fall linear infinite}
+@keyframes fall{0%{transform:translateY(-30px) rotate(0);opacity:0}10%{opacity:.85}90%{opacity:.6}100%{transform:translateY(720px) rotate(320deg) translateX(30px);opacity:0}}
+/* hero */
+.hero{position:relative;height:520px;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(38,32,43,.92) 100%);pointer-events:none}
+.ai-tag{position:absolute;right:12px;bottom:10px;font-size:11px;color:rgba(255,255,255,.75);background:rgba(0,0,0,.35);padding:3px 8px;border-radius:6px;backdrop-filter:blur(4px);z-index:2;letter-spacing:1px}
+/* 名字区 */
+.names{padding:28px 28px 20px;text-align:center}
+.names h1{font-family:"Noto Serif SC","Songti SC",serif;font-size:42px;font-weight:600;letter-spacing:10px;text-indent:10px}
+.names .dates{margin-top:12px;color:var(--muted);font-size:15px;letter-spacing:3px;font-family:var(--mono)}
+.names .epitaph{margin-top:12px;color:var(--gold);font-family:"Noto Serif SC",serif;font-size:17px;line-height:1.7}
+/* 互动按钮 */
+.actions{display:flex;gap:12px;padding:6px 24px 10px}
+.actions button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:13px 0;font-size:14px;font-weight:500;cursor:pointer;transition:transform .12s,background .2s;font-family:inherit}
+.actions button:hover{background:#3C3348}
+.actions button:active{transform:scale(.95)}
+.actions button.pop{animation:pop .35s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+.toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);background:#3C3348;color:var(--ink);padding:10px 22px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast.show{opacity:1}
+/* 区块通用 */
+section{padding:16px 24px 8px}
+section h2{font-family:"Noto Serif SC",serif;font-size:18px;font-weight:500;margin-bottom:12px}
+.album img{width:100%;height:240px;object-fit:cover;border-radius:12px;display:block}
+.msgs .msg{background:var(--card);border-radius:12px;padding:16px;margin-bottom:12px}
+.msgs .who{font-size:12px;color:var(--muted);margin-bottom:8px}
+.msgs .txt{font-size:14px;line-height:1.7}
+.msgs .leave{border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--dim);font-size:13px}
+/* 服务卡 */
+.svc-wrap{padding:24px}
+.svc{background:#2E2620;border:1px solid #5A4A2E;border-radius:14px;padding:20px}
+.svc h3{font-family:"Noto Serif SC",serif;color:var(--gold);font-size:20px;font-weight:600;margin-bottom:12px}
+.svc p{font-size:13px;color:#C9C2D0;line-height:1.8;margin-bottom:16px}
+.svc .btn{display:block;text-align:center;background:var(--brand);color:#fff;text-decoration:none;border-radius:10px;padding:14px 0;font-size:15px;font-weight:500;transition:opacity .2s}
+.svc .btn:hover{opacity:.9}
+.svc .note{margin-top:12px;font-size:11px;color:var(--dim);line-height:1.6}
+footer{text-align:center;font-size:11px;color:var(--dim);padding:8px 24px 24px;line-height:1.8}
+footer a{color:var(--muted);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="page" id="page">
+  <div class="hero">
+    <img src="assets/memorial.png" alt="年糕的纪念画（AI 生成）">
+    <span class="ai-tag">本图由 AI 生成</span>
+  </div>
+  <div class="names">
+    <h1>年 糕</h1>
+    <div class="dates">2019.03.21 — 2026.09.05</div>
+    <div class="epitaph">「你陪了我们六年，我们会想你很久很久」</div>
+  </div>
+  <div class="actions">
+    <button id="a-candle">🕯 点烛 · <span id="c-candle">128</span></button>
+    <button id="a-flower">🌸 献花 · <span id="c-flower">86</span></button>
+    <button id="a-sit">🍃 静坐 · <span id="c-sit">210</span></button>
+  </div>
+  <section class="album">
+    <h2>相册 · 它留下的光</h2>
+    <img src="assets/life.png" alt="年糕生前在窗台上（AI 生成示意）">
+  </section>
+  <section class="msgs">
+    <h2>留言与思念 · 32</h2>
+    <div class="msg"><div class="who">妈妈 · 2026-09-06</div><div class="txt">年糕，最后那天你把头搁在我手心里，我知道你舍不得。好好睡，我们都好好的。</div></div>
+    <div class="msg"><div class="who">爸爸 · 2026-09-10</div><div class="txt">窗台一直留着给你，太阳好的时候还是会想起你蹲在那里的样子。</div></div>
+    <div class="msg"><div class="who">妹妹 · 2026-10-01</div><div class="txt">姐姐我考试考好了，是你一直陪我写的作业。谢谢你，我一直记得。</div></div>
+    <div class="leave">留言功能随正式定制开通（云留言板）</div>
+  </section>
+  <div class="svc-wrap">
+    <div class="svc">
+      <h3>也想为它留一盏灯？</h3>
+      <p>上传毛孩子的照片和故事，我们为你定制专属线上灵堂：AI 复原生前纪念画 · 3D 沉浸灵堂 · 一次性交付 ¥299 起，无订阅、所有动作永久免费、数据可带走。</p>
+      <a class="btn" href="https://ifdian.net/a/mojianggongfang" target="_blank" rel="noopener" data-page-node-id="memorial-cta">定制同款 · 到爱发电咨询</a>
+      <div class="note">样板说明：「年糕」为虚构示例，本页图片由 AI 生成。真实定制使用您提供的照片素材，生成稿先确认后交付。</div>
+    </div>
+  </div>
+  <footer>墨匠工坊 · <a href="https://mojiang.ink">mojiang.ink</a><br>线上灵堂样板页 v1 · 2026-11-12</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  var base={candle:128,flower:86,sit:210};
+  var saved={};try{saved=JSON.parse(localStorage.getItem("memorial-ng")||"{}")}catch(e){}
+  var n={candle:(saved.candle||0),flower:(saved.flower||0),sit:(saved.sit||0)};
+  function render(k){document.getElementById("c-"+k).textContent=base[k]+n[k]}
+  ["candle","flower","sit"].forEach(render);
+  var words={candle:"你为年糕点亮了一盏灯 🕯",flower:"你为年糕献了一朵花 🌸",sit:"陪年糕静坐片刻 🍃"};
+  var toast=document.getElementById("toast"),timer;
+  ["candle","flower","sit"].forEach(function(k){
+    document.getElementById("a-"+k).addEventListener("click",function(){
+      n[k]++;render(k);try{localStorage.setItem("memorial-ng",JSON.stringify(n))}catch(e){}
+      this.classList.remove("pop");void this.offsetWidth;this.classList.add("pop");
+      toast.textContent=words[k];toast.classList.add("show");
+      clearTimeout(timer);timer=setTimeout(function(){toast.classList.remove("show")},1800);
+    });
+  });
+  // 樱花瓣
+  var page=document.getElementById("page");
+  setInterval(function(){
+    var p=document.createElement("div");p.className="petal";
+    p.style.left=(Math.random()*100)+"%";
+    p.style.animationDuration=(6+Math.random()*5)+"s";
+    var s=.6+Math.random()*.8;p.style.transform="scale("+s+")";
+    page.appendChild(p);setTimeout(function(){p.remove()},12000);
+  },1600);
+})();
+</script>
+</body>
+</html>
