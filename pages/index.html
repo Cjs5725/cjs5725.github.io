@@ -26,57 +26,84 @@
   .brand{display:flex;align-items:center;gap:10px}
   .brand img{width:36px;height:36px;border-radius:9px}
   .brand b{font-size:17px;font-weight:700}
-  .nav{display:flex;align-items:center;gap:26px}
+  .nav{display:flex;align-items:center;gap:22px}
   .nav a{font-size:14px;color:var(--t-gray)}
   .nav a:hover{color:var(--t-ink)}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;border-radius:10px;transition:transform .15s ease,opacity .15s ease}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;border-radius:10px;transition:transform .15s ease,opacity .15s ease;white-space:nowrap}
   .btn:hover{transform:translateY(-1px)}
   .btn-gold{background:var(--gold);color:var(--ink)}
   .btn-ink{background:var(--ink);color:#fff}
   .btn-ghost-dark{background:transparent;color:#E8EAEE;border:1px solid #6B7686}
+  .btn-ghost{background:transparent;color:var(--t-ink);border:1px solid #C9CED6}
+  .btn-ghost:hover{border-color:var(--gold);color:var(--gold-deep)}
   .hd .btn{padding:9px 18px}
+  .auth{display:inline-flex;align-items:center;gap:12px}
+  .auth .uname{font-size:13px;font-weight:600;color:var(--gold-deep)}
+  .auth .logout{font-size:13px;color:var(--t-light);cursor:pointer}
+  .auth .logout:hover{color:var(--t-gray)}
 
-  /* ===== Hero ===== */
-  .hero{background:var(--ink);padding:80px 24px 84px;text-align:center;color:#fff}
-  .hero-avatar{width:150px;height:150px;border-radius:28px;margin:0 auto 26px;box-shadow:0 0 0 1px rgba(217,188,119,.25),0 12px 40px rgba(0,0,0,.35)}
-  .badge{display:inline-block;padding:6px 16px;border:1px solid var(--gold-light);border-radius:999px;color:var(--gold-light);font-size:12px;font-weight:500;margin-bottom:22px}
-  .hero h1{font-size:clamp(34px,5.4vw,60px);font-weight:800;letter-spacing:.02em;line-height:1.25}
-  .hero .sub{margin:18px auto 0;max-width:640px;font-size:17px;color:#9AA3B2}
-  .stats{display:flex;justify-content:center;gap:52px;margin-top:38px;flex-wrap:wrap}
+  /* ===== Hero（墨色星屑） ===== */
+  .hero{position:relative;background:var(--ink);padding:72px 24px 96px;text-align:center;color:#fff;overflow:hidden}
+  .hero-stars{position:absolute;inset:0;pointer-events:none}
+  .hero-stars i{position:absolute;width:2px;height:2px;border-radius:999px;background:#fff;opacity:.5;animation:twinkle 3.4s ease-in-out infinite}
+  .hero-stars i.gold{background:var(--gold-light)}
+  @keyframes twinkle{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.85;transform:scale(1)}}
+  .hero-mount{position:absolute;left:0;right:0;bottom:-2px;pointer-events:none}
+  .hero-in{position:relative;z-index:2}
+  .hero-avatar{width:110px;height:110px;border-radius:24px;margin:0 auto 20px;box-shadow:0 0 0 1px rgba(217,188,119,.25),0 12px 40px rgba(0,0,0,.35)}
+  .badge{display:inline-block;padding:5px 15px;border:1px solid var(--gold-light);border-radius:999px;color:var(--gold-light);font-size:12px;font-weight:500;margin-bottom:16px}
+  .hero h1{font-size:clamp(30px,4.6vw,48px);font-weight:800;letter-spacing:.02em;line-height:1.25}
+  .hero .sub{margin:12px auto 0;max-width:620px;font-size:15.5px;color:#9AA3B2}
+  /* 搜索区 */
+  .s-pills{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:26px 0 14px}
+  .s-pill{padding:7px 18px;border-radius:999px;font-size:13px;font-weight:500;color:#B7BFCC;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);cursor:pointer;font-family:inherit;transition:all .15s ease}
+  .s-pill:hover{color:#fff;border-color:rgba(217,188,119,.5)}
+  .s-pill.on{background:var(--gold);color:var(--ink);border-color:var(--gold);font-weight:600}
+  .s-bar{display:flex;max-width:620px;margin:0 auto;background:#fff;border-radius:14px;padding:6px;box-shadow:0 10px 34px rgba(0,0,0,.32)}
+  .s-bar input{flex:1;min-width:0;border:none;outline:none;font-family:inherit;font-size:15px;padding:0 16px;color:var(--t-ink);background:transparent}
+  .s-bar input::placeholder{color:var(--t-light)}
+  .s-bar .btn{padding:12px 26px;border-radius:10px;font-size:14.5px;white-space:nowrap}
+  .stats{display:flex;justify-content:center;gap:44px;margin-top:30px;flex-wrap:wrap}
   .stat{display:flex;align-items:baseline;gap:8px}
-  .stat b{font-size:26px;font-weight:700;color:var(--gold-light);font-family:Georgia,"Noto Sans SC",serif}
+  .stat b{font-size:24px;font-weight:700;color:var(--gold-light);font-family:Georgia,"Noto Sans SC",serif}
   .stat span{font-size:13px;color:#9AA3B2}
-  .hero-cta{display:flex;justify-content:center;gap:14px;margin-top:36px;flex-wrap:wrap}
-  .hero-cta .btn{padding:14px 32px;font-size:15px;border-radius:12px}
+  .hero-cta{display:flex;justify-content:center;gap:14px;margin-top:24px;flex-wrap:wrap}
+  .hero-cta .btn{padding:13px 30px;font-size:14.5px;border-radius:12px}
 
-  /* ===== 大门列表 ===== */
-  .wall{background:var(--bg);padding:72px 0 76px}
-  .sec-head{text-align:center;margin-bottom:30px}
-  .sec-head h2{font-size:32px;font-weight:800}
-  .sec-head p{margin-top:8px;font-size:15px;color:var(--t-gray)}
-  .live{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--t-gray)}
-  .dot{width:9px;height:9px;border-radius:999px;background:var(--gold);animation:pulse 2.2s ease-in-out infinite}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-  .tabs{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:34px}
-  .tab{padding:8px 18px;border-radius:999px;font-size:13px;font-weight:500;color:var(--t-gray);background:#fff;border:1px solid #C9CED6;cursor:pointer;font-family:inherit}
-  .tab.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
-  .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:24px}
-  .card{width:370px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
-  .card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(26,34,48,.10)}
-  .thumb{height:208px;background:linear-gradient(135deg,#1A2230 0%,#2A3547 55%,#3A2F4A 100%);position:relative;overflow:hidden}
-  .thumb img{width:100%;height:100%;object-fit:cover}
-  .thumb .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.55);font-size:15px;letter-spacing:.2em}
-  .card-b{padding:18px 20px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
-  .card-b h3{font-size:19px;font-weight:700}
-  .card-b p{font-size:14px;color:var(--t-gray)}
-  .card-f{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px}
-  .card-f span{font-size:12px;color:var(--t-light)}
-  .enter{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--gold-deep)}
-  .slot{width:370px;min-height:200px;border:1.5px dashed #C9CED6;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:32px;text-align:center;cursor:pointer;transition:border-color .18s ease}
-  .slot:hover{border-color:var(--gold)}
-  .slot h3{font-size:18px;font-weight:700}
-  .slot p{font-size:13px;color:var(--t-light)}
-  .empty-cat{display:none;text-align:center;color:var(--t-light);font-size:14px;padding:26px 0 0;width:100%}
+  /* ===== 分区列表 ===== */
+  .wall{background:var(--bg);padding:56px 0 72px}
+  .blk{margin-top:46px}
+  .blk:first-of-type{margin-top:0}
+  .blk-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .blk-ic{width:32px;height:32px;border-radius:9px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--gold-deep)}
+  .blk-head h3{font-size:20px;font-weight:800}
+  .blk-count{background:var(--ink);color:var(--gold-light);font-size:12px;font-weight:600;padding:2px 11px;border-radius:999px}
+  .blk-more{margin-left:auto;font-size:13px;color:var(--t-light)}
+  .bgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  .search-info{display:none;align-items:center;gap:12px;background:#FFF9EC;border:1px solid var(--gold);border-radius:12px;padding:12px 18px;font-size:14px;color:var(--t-ink)}
+  .search-info b{color:var(--gold-deep)}
+  .search-info .clr{margin-left:auto;font-size:13px;color:var(--gold-deep);cursor:pointer;font-weight:600}
+  .blk-empty{display:none;font-size:13.5px;color:var(--t-light);background:#fff;border:1px dashed var(--line);border-radius:12px;padding:20px;text-align:center}
+  .blk-empty a{color:var(--gold-deep);font-weight:600}
+
+  /* ===== Tbox 式紧凑卡 ===== */
+  .tcard{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+  .tcard:hover{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 10px 26px rgba(26,34,48,.10)}
+  .tc-top{display:flex;gap:12px;align-items:center}
+  .tc-ic{width:56px;height:56px;border-radius:12px;overflow:hidden;flex-shrink:0;background:#fff;border:1px solid var(--line)}
+  .tc-ic img{width:100%;height:100%;object-fit:cover}
+  .tc-tx{min-width:0}
+  .tc-tx h4{font-size:15px;font-weight:700;line-height:1.4}
+  .tc-tx p{font-size:12.5px;color:var(--t-gray);line-height:1.5;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .tc-go{position:absolute;right:12px;top:12px;font-size:13px;color:var(--t-light);opacity:0;transition:opacity .16s ease}
+  .tcard:hover .tc-go{opacity:1;color:var(--gold-deep)}
+  .tc-tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tc-tag{font-size:11px;color:var(--t-light);background:var(--bg);border:1px solid var(--line);padding:2px 9px;border-radius:6px}
+  .tvoid{position:relative;border:1.5px dashed #C9CED6;border-radius:12px;padding:14px;display:flex;flex-direction:column;justify-content:center;gap:8px;cursor:pointer;text-align:center;transition:border-color .16s ease,background .16s ease;background:transparent}
+  .tvoid:hover{border-color:var(--gold);background:#FFFDF6}
+  .tvoid .num{font-family:Georgia,serif;font-size:26px;font-weight:700;color:var(--gold);line-height:1}
+  .tvoid h4{font-size:14.5px;font-weight:700}
+  .tvoid p{font-size:12px;color:var(--t-light);line-height:1.5}
 
   /* ===== 想法墙 ===== */
   .ideas{background:var(--ink);padding:72px 0;color:#fff;overflow:hidden}
@@ -95,31 +122,80 @@
   .icard p{font-size:15px;color:#E8EAEE;line-height:1.6}
   .icard-f{display:flex;justify-content:space-between;align-items:center}
   .icard-f span{font-size:12px;color:#8A93A2}
-  .chip{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600}
+  .chip{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
   .chip-gold{background:var(--gold);color:var(--ink)}
-  .chip-gold-o{border:1px solid var(--gold);color:var(--gold-light)}
+  .chip-gold-o{border:1px solid var(--gold);color:var(--gold-deep)}
   .chip-gray{border:1px solid #4A5468;color:#8A93A2;font-weight:500}
   .idea-note{text-align:center;font-size:12px;color:#6B7686;margin-top:18px}
 
-  /* ===== 投稿 ===== */
+  /* ===== 投稿工作台 ===== */
   .submit{background:#fff;padding:72px 0 80px}
-  .drop{max-width:900px;margin:0 auto;border:1.5px dashed var(--gold);border-radius:16px;background:var(--bg);padding:46px 36px;text-align:center;transition:background .18s ease,border-color .18s ease}
+  .bench{display:flex;gap:24px;max-width:980px;margin:0 auto;align-items:stretch}
+  .bench-l{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
+  .drop{border:1.5px dashed var(--gold);border-radius:16px;background:var(--bg);padding:38px 28px;text-align:center;transition:background .18s ease,border-color .18s ease;flex:1;display:flex;flex-direction:column;justify-content:center}
   .drop.over{background:#FFF9EC;border-color:var(--gold-deep)}
-  .drop h3{font-size:23px;font-weight:800;margin:14px 0 6px}
-  .drop .d1{font-size:15px;color:var(--t-gray)}
-  .drop .d2{font-size:13px;color:var(--t-light);margin-top:10px}
-  .file-chip{display:none;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}
-  .file-chip .fname{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:14px}
+  .drop h3{font-size:21px;font-weight:800;margin:12px 0 6px}
+  .drop .d1{font-size:14px;color:var(--t-gray)}
+  .drop .d2{font-size:12.5px;color:var(--t-light);margin-top:12px}
+  .file-chip{display:none;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .file-chip .fname{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:13.5px}
   .file-chip .ok{color:var(--gold-deep);font-weight:700}
   .file-chip .bad{color:#B03A2E;font-weight:700}
-  .drop-actions{display:flex;justify-content:center;gap:12px;margin-top:18px;flex-wrap:wrap}
-  .drop-actions .btn{padding:12px 22px;border-radius:10px}
-  .sort{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:34px auto 0}
-  .sort .s{padding:10px 16px;border-radius:8px;font-size:13px;background:var(--bg);border:1px solid var(--line);color:var(--t-gray)}
-  .sort .s.hl{border-color:var(--gold);color:var(--gold-deep);font-weight:600;background:#fff}
-  .sort .arr{color:var(--t-light);font-size:13px}
+  .linkrow{display:flex}
+  .linkrow input{flex:1;padding:13px 16px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:14px;font-family:inherit;outline:none;color:var(--t-ink)}
+  .linkrow input:focus{border-color:var(--gold)}
+  .bench-r{width:420px;flex-shrink:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 26px 22px;display:flex;flex-direction:column;gap:16px}
+  .f-field label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--t-gray);margin-bottom:7px}
+  .f-field label i{font-style:normal;color:#B03A2E}
+  .f-field input,.f-field textarea{width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:14px;font-family:inherit;outline:none;color:var(--t-ink);resize:none}
+  .f-field input:focus,.f-field textarea:focus{border-color:var(--gold)}
+  .pills{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{padding:7px 16px;border-radius:999px;font-size:13px;color:var(--t-gray);background:var(--bg);border:1px solid var(--line);cursor:pointer;font-family:inherit;transition:all .15s ease}
+  .pill.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
+  .btn-block{width:100%;padding:13px 0;font-size:15px;border-radius:12px}
+  .form-note{text-align:center;font-size:12px;color:var(--t-light)}
+  .steps{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:36px auto 0}
+  .steps .s{padding:10px 16px;border-radius:8px;font-size:13px;background:var(--bg);border:1px solid var(--line);color:var(--t-gray)}
+  .steps .s.hl{border-color:var(--gold);color:var(--gold-deep);font-weight:600;background:#fff}
+  .steps .arr{color:var(--t-light);font-size:13px}
+  .msubs{display:none;max-width:680px;margin:30px auto 0;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px 22px 14px}
+  .msubs h4{font-size:14px;font-weight:700;margin-bottom:10px}
+  .msub{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px dashed var(--line)}
+  .msub:first-of-type{border-top:none}
+  .msub-tx b{font-size:14px;font-weight:600;display:block}
+  .msub-tx span{font-size:12px;color:var(--t-light)}
+  .msub-note{font-size:11.5px;color:var(--t-light);margin-top:10px;text-align:center}
   .promise{text-align:center;margin-top:34px;font-size:16px;font-weight:500}
   .submit-cta{text-align:center;margin-top:20px}
+
+  /* ===== 悬浮 dock ===== */
+  .dock{position:fixed;right:18px;bottom:96px;display:flex;flex-direction:column;gap:8px;z-index:60}
+  .dock a,.dock button{width:44px;height:44px;border-radius:12px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--t-gray);box-shadow:0 4px 14px rgba(26,34,48,.10);cursor:pointer;transition:border-color .15s ease,color .15s ease;font-family:inherit}
+  .dock a:hover,.dock button:hover{border-color:var(--gold);color:var(--gold-deep)}
+  .dock .top{display:none}
+  .dock .top.show{display:flex}
+
+  /* ===== 登录弹层 ===== */
+  .mask{position:fixed;inset:0;background:rgba(26,34,48,.55);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;z-index:90;padding:20px}
+  .mask.show{display:flex}
+  .modal{position:relative;width:372px;max-width:94vw;background:#fff;border-radius:18px;padding:30px 28px 24px;text-align:center;max-height:92vh;overflow:auto}
+  .m-close{position:absolute;top:12px;right:14px;width:32px;height:32px;border:none;background:transparent;font-size:20px;color:var(--t-light);cursor:pointer;border-radius:8px}
+  .m-close:hover{color:var(--t-ink);background:var(--bg)}
+  .m-logo{width:58px;height:58px;border-radius:14px;margin:0 auto 12px;box-shadow:0 0 0 1px rgba(201,162,75,.3)}
+  .modal h3{font-size:20px;font-weight:800}
+  .m-sub{font-size:13px;color:var(--t-gray);margin:6px 0 18px}
+  .soon-tag{display:inline-block;padding:1px 8px;border:1px solid var(--gold);border-radius:999px;font-size:10px;font-weight:600;color:var(--gold-deep);font-style:normal}
+  .lg-row{display:flex;gap:8px;margin-bottom:10px}
+  .lg-row input{flex:1;min-width:0;padding:12px 14px;border-radius:10px;border:1px solid var(--line);font-size:14px;font-family:inherit;outline:none}
+  .lg-row input:focus{border-color:var(--gold)}
+  .lg-row .btn{padding:12px 16px;border-radius:10px;white-space:nowrap;font-size:13px}
+  .lg-code{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);font-size:14px;font-family:inherit;outline:none;margin-bottom:12px}
+  .modal input:disabled{background:var(--bg);color:var(--t-light);opacity:.6}
+  .modal .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .or{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--t-light);font-size:12px}
+  .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+  .modal .btn-block{margin-bottom:10px}
+  .m-note{font-size:11.5px;color:var(--t-light);margin-top:12px;line-height:1.7}
 
   /* ===== Toast ===== */
   .toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:13px 22px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:all .3s ease;z-index:99;max-width:86vw;text-align:center}
@@ -127,6 +203,8 @@
 
   /* ===== Footer ===== */
   .ft{background:var(--ink);color:#8A93A2;padding:46px 0 0}
+  .ft-slogan{text-align:center;font-size:16px;font-weight:600;color:#D9BC77;padding-bottom:26px;border-bottom:1px solid #2A3344;margin-bottom:26px;letter-spacing:.04em}
+  .ft-slogan small{display:block;font-size:12.5px;font-weight:400;color:#6B7686;margin-top:6px;letter-spacing:0}
   .ft-top{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding-bottom:30px}
   .ft-brand{display:flex;align-items:center;gap:14px}
   .ft-brand img{width:46px;height:46px;border-radius:10px}
@@ -137,15 +215,30 @@
   .ft-links a:hover{color:#D9BC77}
   .ft-bar{border-top:1px solid #2A3344;padding:16px 0;text-align:center;font-size:12px;color:#5B6472}
 
+  @media (max-width:1100px){
+    .bgrid{grid-template-columns:repeat(3,1fr)}
+  }
+  @media (max-width:860px){
+    .bench{flex-direction:column}
+    .bench-r{width:100%}
+  }
   @media (max-width:760px){
     .nav a.nl{display:none}
-    .hero{padding:56px 20px 64px}
-    .hero-avatar{width:110px;height:110px;border-radius:22px}
-    .stats{gap:26px}
-    .card,.slot{width:100%}
+    .nav{gap:10px}
+    .brand b{font-size:15px}
+    .hd .btn{padding:8px 13px;font-size:13px}
+    .hero{padding:52px 20px 72px}
+    .hero-avatar{width:90px;height:90px;border-radius:20px}
+    .stats{gap:22px}
+    .bgrid{grid-template-columns:repeat(2,1fr)}
+    .blk-more{display:none}
     .idea-bar{flex-direction:column}
     .idea-bar .btn{width:100%}
     .ft-top{flex-direction:column;align-items:flex-start}
+    .dock{right:12px;bottom:80px}
+  }
+  @media (max-width:430px){
+    .brand b{display:none}
   }
 </style>
 </head>
@@ -161,74 +254,191 @@
       <a class="nl" href="https://mojiang.ink/">主站</a>
       <a class="nl" href="https://mojiang.ink/listing.html">技能收录</a>
       <a class="nl" href="https://mojiang.ink/#custom">灵堂定制</a>
+      <span class="auth" id="authBox"></span>
       <a class="btn btn-ink" href="#submit">我要投稿</a>
     </nav>
   </div>
 </header>
 
 <section class="hero">
-  <img class="hero-avatar" src="assets/mojiang-logo.jpg" alt="墨匠工坊头像：金墨圈与笔扳手">
-  <div class="badge">阶段一 · 邀请制收录</div>
-  <h1>把一个网页，<br>插进一座集合体</h1>
-  <p class="sub">做网页，不再需要会写代码——做出来的页面，值得有一个去处。<br>大门在这里：一页一页，点开就走。</p>
-  <div class="stats">
-    <div class="stat"><b>3</b><span>已收录网页</span></div>
-    <div class="stat"><b>∞</b><span>虚位以待 · 邀请制</span></div>
-    <div class="stat"><b>0</b><span>托管费 · 永久免费逛</span></div>
-  </div>
-  <div class="hero-cta">
-    <a class="btn btn-gold" href="#wall">进入下面的墙</a>
-    <a class="btn btn-ghost-dark" href="#submit">我要投稿</a>
+  <div class="hero-stars" id="heroStars" aria-hidden="true"></div>
+  <svg class="hero-mount" viewBox="0 0 1440 180" preserveAspectRatio="none" height="180" aria-hidden="true">
+    <path d="M0,180 L0,120 L180,52 L340,118 L520,40 L700,110 L900,58 L1080,124 L1260,72 L1440,116 L1440,180 Z" fill="#141B28"/>
+    <path d="M0,180 L0,148 L200,96 L380,150 L560,104 L760,152 L960,112 L1180,156 L1340,126 L1440,150 L1440,180 Z" fill="#1F2836"/>
+  </svg>
+  <div class="hero-in">
+    <img class="hero-avatar" src="assets/mojiang-logo.jpg" alt="墨匠工坊头像：金墨圈与笔扳手">
+    <div class="badge">阶段一 · 邀请制收录</div>
+    <h1>把一个网页，插进一座集合体</h1>
+    <p class="sub">做出来的页面，值得有一个去处——搜一下，一页一页，点开就走。</p>
+    <div class="s-pills" id="sPills">
+      <button class="s-pill on" type="button" data-cat="all">全部</button>
+      <button class="s-pill" type="button" data-cat="zen">禅修</button>
+      <button class="s-pill" type="button" data-cat="memo">纪念</button>
+      <button class="s-pill" type="button" data-cat="tool">工具</button>
+      <button class="s-pill" type="button" data-cat="game">游戏</button>
+      <button class="s-pill" type="button" data-cat="lab">实验</button>
+    </div>
+    <div class="s-bar">
+      <input id="searchInput" type="text" placeholder="搜网页名、一句话介绍或 #标签，比如：禅修 / 灵堂 / 3D">
+      <button class="btn btn-gold" id="searchBtn" type="button">搜一搜</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>3</b><span>已收录网页</span></div>
+      <div class="stat"><b>∞</b><span>虚位以待 · 邀请制</span></div>
+      <div class="stat"><b>0</b><span>托管费 · 永久免费逛</span></div>
+    </div>
+    <div class="hero-cta">
+      <a class="btn btn-gold" href="#wall">逛下面的墙</a>
+      <a class="btn btn-ghost-dark" href="#submit">我要投稿</a>
+    </div>
   </div>
 </section>
 
 <section class="wall" id="wall">
   <div class="wrap">
-    <div class="sec-head">
-      <h2>进入一页</h2>
-      <p>每一张卡，都是一个已经插进集合体的网页——整卡可点，点击即达</p>
-      <div class="live"><span class="dot"></span>每页人工复核 · 全部免费逛</div>
+    <div class="search-info" id="searchInfo">
+      <span id="searchInfoTx"></span>
+      <span class="clr" id="searchClr">清除</span>
     </div>
-    <div class="tabs" id="tabs">
-      <button class="tab on" data-cat="all">全部 · 3</button>
-      <button class="tab" data-cat="zen">禅修 · 1</button>
-      <button class="tab" data-cat="memo">纪念 · 2</button>
-      <button class="tab" data-cat="tool">工具 · 0</button>
-      <button class="tab" data-cat="game">游戏 · 0</button>
-      <button class="tab" data-cat="lab">实验 · 0</button>
+
+    <div class="blk" data-cat="hot">
+      <div class="blk-head">
+        <span class="blk-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3l2.4 5.2 5.6.6-4.2 3.9 1.2 5.5L12 15.4 7 18.2l1.2-5.5L4 8.8l5.6-.6L12 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+        <h3>编辑推荐</h3>
+        <span class="blk-count" data-count>3 页</span>
+        <span class="blk-more">每一页都人工点过 · 整卡可点直达</span>
+      </div>
+      <div class="bgrid">
+        <div class="tcard" data-cat="zen" data-name="山寺禅坐" data-tags="禅修 单机 108拜 木鱼" data-href="./shan-temple/">
+          <span class="tc-go">进入 ↗</span>
+          <div class="tc-top">
+            <span class="tc-ic"><img src="assets/thumb-shan.jpg" alt="山寺禅坐" loading="lazy" onerror="this.parentNode.textContent='山'"></span>
+            <div class="tc-tx"><h4>山寺禅坐</h4><p>108 拜数字禅修：木鱼声、山寺夜景、心语碑，单机可玩。</p></div>
+          </div>
+          <div class="tc-tags"><span class="tc-tag">#禅修</span><span class="tc-tag">#单机</span><span class="tc-tag">#108拜</span></div>
+        </div>
+        <div class="tcard" data-cat="memo" data-name="记忆之门" data-tags="纪念 3D 宠物 灵堂 沉浸" data-href="./memory-door/">
+          <span class="tc-go">进入 ↗</span>
+          <div class="tc-top">
+            <span class="tc-ic"><img src="assets/thumb-door.jpg" alt="记忆之门" loading="lazy" onerror="this.parentNode.textContent='门'"></span>
+            <div class="tc-tx"><h4>记忆之门</h4><p>3D 沉浸宠物灵堂：推门穿越、星尘庭院、记忆环绕。样板 · 虚构示例。</p></div>
+          </div>
+          <div class="tc-tags"><span class="tc-tag">#纪念</span><span class="tc-tag">#3D</span><span class="tc-tag">#宠物灵堂</span></div>
+        </div>
+        <div class="tcard" data-cat="memo" data-name="年糕的小灵堂" data-tags="纪念 留言 点灯 计数" data-href="./nian-gao/">
+          <span class="tc-go">进入 ↗</span>
+          <div class="tc-top">
+            <span class="tc-ic"><img src="assets/thumb-nian.jpg" alt="年糕的小灵堂" loading="lazy" onerror="this.parentNode.textContent='糕'"></span>
+            <div class="tc-tx"><h4>年糕的小灵堂</h4><p>线上灵堂样板页：留言、点灯、思念计数。样板 · 虚构示例。</p></div>
+          </div>
+          <div class="tc-tags"><span class="tc-tag">#纪念</span><span class="tc-tag">#留言</span><span class="tc-tag">#点灯</span></div>
+        </div>
+        <div class="tvoid" data-cat="all">
+          <h4>下一页，可能是你的</h4>
+          <p>投稿后 1–2 天上线<br>整卡可点 · 阶段一邀请制</p>
+          <span class="tc-tag" style="align-self:center;background:#fff;border-color:var(--gold);color:var(--gold-deep);font-weight:600">把我的网页插进来 →</span>
+        </div>
+      </div>
     </div>
-    <div class="grid" id="grid">
-      <div class="card" data-cat="zen" data-name="山寺禅坐" data-href="./shan-temple/">
-        <div class="thumb"><img src="assets/thumb-shan.jpg" alt="山寺禅坐截图" loading="lazy" onerror="this.remove()"><div class="ph">山 寺 禅 坐</div></div>
-        <div class="card-b">
-          <h3>山寺禅坐</h3>
-          <p>108 拜数字禅修：木鱼声、山寺夜景、心语碑，单机可玩。</p>
-          <div class="card-f"><span>墨匠工坊 · 禅修 / 单机</span><span class="enter">进入 →</span></div>
+
+    <div class="blk" data-cat="zen">
+      <div class="blk-head">
+        <span class="blk-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 20 L9 8 L13 15 L16 10 L21 20 Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="17" cy="5" r="2" stroke="currentColor" stroke-width="1.6"/></svg></span>
+        <h3>禅修</h3>
+        <span class="blk-count" data-count>1 页</span>
+        <span class="blk-more">让心慢下来的页面</span>
+      </div>
+      <div class="bgrid">
+        <div class="tcard" data-cat="zen" data-name="山寺禅坐" data-tags="禅修 单机 108拜 木鱼" data-href="./shan-temple/">
+          <span class="tc-go">进入 ↗</span>
+          <div class="tc-top">
+            <span class="tc-ic"><img src="assets/thumb-shan.jpg" alt="山寺禅坐" loading="lazy" onerror="this.parentNode.textContent='山'"></span>
+            <div class="tc-tx"><h4>山寺禅坐</h4><p>108 拜数字禅修：木鱼声、山寺夜景、心语碑，单机可玩。</p></div>
+          </div>
+          <div class="tc-tags"><span class="tc-tag">#禅修</span><span class="tc-tag">#单机</span><span class="tc-tag">#108拜</span></div>
         </div>
+        <div class="blk-empty" style="grid-column:1/-1">禅修板块刚开始——<a href="#submit">投第一页 →</a></div>
       </div>
-      <div class="card" data-cat="memo" data-name="记忆之门" data-href="./memory-door/">
-        <div class="thumb"><img src="assets/thumb-door.jpg" alt="记忆之门截图" loading="lazy" onerror="this.remove()"><div class="ph">记 忆 之 门</div></div>
-        <div class="card-b">
-          <h3>记忆之门</h3>
-          <p>3D 沉浸宠物灵堂：推门穿越、星尘庭院、记忆环绕。样板 · 虚构示例。</p>
-          <div class="card-f"><span>墨匠工坊 · 3D / 纪念</span><span class="enter">进入 →</span></div>
+    </div>
+
+    <div class="blk" data-cat="memo">
+      <div class="blk-head">
+        <span class="blk-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        <h3>纪念</h3>
+        <span class="blk-count" data-count>2 页</span>
+        <span class="blk-more">给思念一个去处</span>
+      </div>
+      <div class="bgrid">
+        <div class="tcard" data-cat="memo" data-name="记忆之门" data-tags="纪念 3D 宠物 灵堂 沉浸" data-href="./memory-door/">
+          <span class="tc-go">进入 ↗</span>
+          <div class="tc-top">
+            <span class="tc-ic"><img src="assets/thumb-door.jpg" alt="记忆之门" loading="lazy" onerror="this.parentNode.textContent='门'"></span>
+            <div class="tc-tx"><h4>记忆之门</h4><p>3D 沉浸宠物灵堂：推门穿越、星尘庭院、记忆环绕。样板 · 虚构示例。</p></div>
+          </div>
+          <div class="tc-tags"><span class="tc-tag">#纪念</span><span class="tc-tag">#3D</span><span class="tc-tag">#宠物灵堂</span></div>
         </div>
-      </div>
-      <div class="card" data-cat="memo" data-name="年糕的小灵堂" data-href="./nian-gao/">
-        <div class="thumb"><img src="assets/thumb-nian.jpg" alt="年糕的小灵堂截图" loading="lazy" onerror="this.remove()"><div class="ph">年 糕 的 小 灵 堂</div></div>
-        <div class="card-b">
-          <h3>年糕的小灵堂</h3>
-          <p>线上灵堂样板页：留言、点灯、思念计数。样板 · 虚构示例。</p>
-          <div class="card-f"><span>墨匠工坊 · 纪念 / 交互</span><span class="enter">进入 →</span></div>
+        <div class="tcard" data-cat="memo" data-name="年糕的小灵堂" data-tags="纪念 留言 点灯 计数" data-href="./nian-gao/">
+          <span class="tc-go">进入 ↗</span>
+          <div class="tc-top">
+            <span class="tc-ic"><img src="assets/thumb-nian.jpg" alt="年糕的小灵堂" loading="lazy" onerror="this.parentNode.textContent='糕'"></span>
+            <div class="tc-tx"><h4>年糕的小灵堂</h4><p>线上灵堂样板页：留言、点灯、思念计数。样板 · 虚构示例。</p></div>
+          </div>
+          <div class="tc-tags"><span class="tc-tag">#纪念</span><span class="tc-tag">#留言</span><span class="tc-tag">#点灯</span></div>
         </div>
+        <div class="blk-empty" style="grid-column:1/-1">纪念板块持续收录中——<a href="#submit">投一页 →</a></div>
       </div>
-      <div class="slot" data-href="#submit" onclick="location.hash='submit'">
-        <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="36" height="36" rx="8" stroke="#C9CED6" stroke-width="1.6" stroke-dasharray="4 4"/><path d="M22 14v16M14 22h16" stroke="#C9A24B" stroke-width="1.8" stroke-linecap="round"/></svg>
-        <h3>下一页，可能是你的</h3>
-        <p>投稿后 1–2 天上线 · 阶段一邀请制</p>
-        <a class="btn btn-ink" style="padding:10px 22px;border-radius:8px" href="#submit">把我的网页插进来</a>
+    </div>
+
+    <div class="blk" data-cat="tool">
+      <div class="blk-head">
+        <span class="blk-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14.5 6.5a4 4 0 0 0-5.6 5L4 16.4V20h3.6l4.9-4.9a4 4 0 0 0 5-5.6l-2.8 2.8-2.4-2.4 2.2-3.4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+        <h3>工具</h3>
+        <span class="blk-count" data-count>0 页</span>
+        <span class="blk-more">小而有用的小页面</span>
       </div>
-      <p class="empty-cat" id="emptyCat">这个板块还空着——第一页可能就是你的，<a href="#submit" style="color:var(--gold-deep);font-weight:600">去投稿 →</a></p>
+      <div class="bgrid">
+        <div class="tvoid" data-cat="tool">
+          <span class="num">04</span>
+          <h4>虚位以待</h4>
+          <p>这个位置在等第一个工具页<br>投稿就能占上</p>
+        </div>
+        <div class="blk-empty" style="grid-column:1/-1">工具板块还空着——<a href="#submit">投第一页 →</a></div>
+      </div>
+    </div>
+
+    <div class="blk" data-cat="game">
+      <div class="blk-head">
+        <span class="blk-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 8h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5.2 2L14 15h-4l-1.8 2A3 3 0 0 1 3 15v-3a4 4 0 0 1 4-4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 11v3M6.5 12.5h3M16 11.5v.01M18 13.5v.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+        <h3>游戏</h3>
+        <span class="blk-count" data-count>0 页</span>
+        <span class="blk-more">能玩的小网页</span>
+      </div>
+      <div class="bgrid">
+        <div class="tvoid" data-cat="game">
+          <span class="num">05</span>
+          <h4>虚位以待</h4>
+          <p>想玩到你的小游戏<br>拽进来就行</p>
+        </div>
+        <div class="blk-empty" style="grid-column:1/-1">游戏板块还空着——<a href="#submit">投第一页 →</a></div>
+      </div>
+    </div>
+
+    <div class="blk" data-cat="lab">
+      <div class="blk-head">
+        <span class="blk-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 3h7M7.5 15h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        <h3>实验</h3>
+        <span class="blk-count" data-count>0 页</span>
+        <span class="blk-more">没有用，但有意思</span>
+      </div>
+      <div class="bgrid">
+        <div class="tvoid" data-cat="lab">
+          <span class="num">06</span>
+          <h4>虚位以待</h4>
+          <p>不会做？去想法墙留一句话<br>我们帮你实现，署名归你</p>
+        </div>
+        <div class="blk-empty" style="grid-column:1/-1">实验板块还空着——<a href="#ideas" style="color:var(--gold-deep);font-weight:600">先去想法墙留个想法 →</a></div>
+      </div>
     </div>
   </div>
 </section>
@@ -251,38 +461,75 @@
 <section class="submit" id="submit">
   <div class="wrap">
     <div class="sec-head">
-      <h2>把你的网页拽进来</h2>
-      <p>一步投稿：拽入文件，其余我们来做</p>
+      <h2>投稿工作台</h2>
+      <p>一步投稿：拽入文件或贴个链接，填三行字，其余我们来做</p>
     </div>
-    <div class="drop" id="drop">
-      <svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 30v10a4 4 0 0 0 4 4h28a4 4 0 0 0 4-4V30" stroke="#C9A24B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 6v22M18 20l8 8 8-8" stroke="#C9A24B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 34h4M38 34h4" stroke="#C9A24B" stroke-width="2" stroke-linecap="round"/></svg>
-      <h3>把你的网页拽到这里</h3>
-      <p class="d1">一个 .html 或一个 zip · 拽进来，投稿就完成了</p>
-      <input type="file" id="fileInput" accept=".html,.zip" hidden>
-      <button class="btn btn-ink" type="button" id="pickBtn" style="margin-top:16px;padding:12px 24px">或点击选择文件</button>
-      <div class="file-chip" id="fileChip">
-        <span class="fname" id="fileName"></span>
-        <div class="drop-actions">
-          <button class="btn btn-gold" type="button" id="copyBtn">复制投稿私信</button>
-          <a class="btn btn-ink" href="https://ifdian.net/a/mojianggongfang" target="_blank" rel="noopener" id="ifdianGo">去爱发电私信发送 ↗</a>
+    <div class="bench">
+      <div class="bench-l">
+        <div class="drop" id="drop">
+          <svg width="48" height="48" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 30v10a4 4 0 0 0 4 4h28a4 4 0 0 0 4-4V30" stroke="#C9A24B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 6v22M18 20l8 8 8-8" stroke="#C9A24B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 34h4M38 34h4" stroke="#C9A24B" stroke-width="2" stroke-linecap="round"/></svg>
+          <h3>把你的网页拽到这里</h3>
+          <p class="d1">一个 .html 或一个 zip · 拽进来就算投稿成功一半</p>
+          <input type="file" id="fileInput" accept=".html,.zip" hidden>
+          <button class="btn btn-ink" type="button" id="pickBtn" style="margin-top:14px;padding:11px 22px">或点击选择文件</button>
+          <div class="file-chip" id="fileChip">
+            <span class="fname" id="fileName"></span>
+            <button class="btn btn-ghost" type="button" id="clearFile" style="padding:8px 14px;border-radius:8px">移除</button>
+          </div>
+          <p class="d2">拽不动？爱发电私信 @mojianggongfang 一样快</p>
+        </div>
+        <div class="linkrow">
+          <input id="linkInput" type="url" placeholder="没有文件？贴一个网页链接（https://…），一样投稿">
         </div>
       </div>
-      <p class="d2">拽不动？爱发电私信 @mojianggongfang 一样快 · 或者只留一个网页链接</p>
+      <div class="bench-r">
+        <div class="f-field">
+          <label>标题 <i>*</i></label>
+          <input id="fTitle" maxlength="24" placeholder="给你的网页起个名字，比如：山寺禅坐">
+        </div>
+        <div class="f-field">
+          <label>一句话介绍</label>
+          <textarea id="fIntro" rows="2" maxlength="60" placeholder="它是做什么的，一句话就行"></textarea>
+        </div>
+        <div class="f-field">
+          <label>板块 <i>*</i></label>
+          <div class="pills" id="fCats">
+            <button class="pill" type="button" data-cat="zen">禅修</button>
+            <button class="pill" type="button" data-cat="memo">纪念</button>
+            <button class="pill" type="button" data-cat="tool">工具</button>
+            <button class="pill" type="button" data-cat="game">游戏</button>
+            <button class="pill" type="button" data-cat="lab">实验</button>
+          </div>
+        </div>
+        <div class="f-field">
+          <label>署名</label>
+          <input id="fSign" maxlength="12" placeholder="署名归你 · 游客模式可用默认昵称">
+        </div>
+        <button class="btn btn-gold btn-block" id="submitBtn" type="button">提交投稿</button>
+        <p class="form-note">提交即进入自动分拣 → 1–2 天人工复核 → 上墙后私信通知你</p>
+      </div>
     </div>
-    <div class="sort">
-      <span class="s hl">① 拽入文件</span><span class="arr">→</span>
+    <div class="steps">
+      <span class="s hl">① 拽入文件 / 贴链接</span><span class="arr">→</span>
       <span class="s">② 自动分拣：格式检查 · 归入板块</span><span class="arr">→</span>
-      <span class="s">③ 1–2 天人工复核后上墙</span>
+      <span class="s">③ 人工复核 1–2 天</span><span class="arr">→</span>
+      <span class="s">④ 上墙 · 私信通知你</span>
+    </div>
+    <div class="msubs" id="msubs">
+      <h4>我的投稿</h4>
+      <div id="msubList"></div>
+      <p class="msub-note">状态记录保存在本机浏览器（清缓存会丢）· 正式上墙以私信通知为准 · 登录服务开通后自动同步云端</p>
     </div>
     <p class="promise">不需要写代码 · 不需要买域名 · 不需要懂服务器 · 不收托管费 · 版权永远归你</p>
     <div class="submit-cta">
-      <a class="btn btn-ink" style="padding:16px 40px;font-size:16px;border-radius:12px" href="https://ifdian.net/a/mojianggongfang" target="_blank" rel="noopener" data-track="submit_ifdian">没有文件？去爱发电私信投稿</a>
+      <a class="btn btn-ink" style="padding:16px 40px;font-size:16px;border-radius:12px" href="https://ifdian.net/a/mojianggongfang" target="_blank" rel="noopener" data-track="submit_ifdian">有问题？去爱发电私信我们</a>
     </div>
   </div>
 </section>
 
 <footer class="ft">
   <div class="wrap">
+    <div class="ft-slogan">只收录能跑起来的网页<small>每一页都人工点过——跑不起来不上墙，上墙了免费逛</small></div>
     <div class="ft-top">
       <div class="ft-brand">
         <img src="assets/mojiang-logo.jpg" alt="墨匠工坊">
@@ -297,6 +544,35 @@
     <div class="ft-bar">© 2026 墨匠工坊 · mojiang.ink · 阶段一邀请制收录中</div>
   </div>
 </footer>
+
+<!-- 悬浮 dock -->
+<div class="dock" id="dock">
+  <a href="#wall" title="大门列表" data-dock="wall"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/></svg></a>
+  <a href="#ideas" title="想法墙" data-dock="ideas"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 18h5M10 21h4M12 3a6.5 6.5 0 0 0-4 11.6c.9.7 1.5 1.5 1.5 2.4h5c0-.9.6-1.7 1.5-2.4A6.5 6.5 0 0 0 12 3z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <a href="#submit" title="投稿工作台" data-dock="submit"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 16V5M7 10l5-5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 19h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></a>
+  <button class="top" id="dockTop" title="回到顶部" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 14l6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div>
+
+<!-- 登录弹层 -->
+<div class="mask" id="loginMask">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="登录墨匠工坊">
+    <button class="m-close" id="lgClose" aria-label="关闭">×</button>
+    <img class="m-logo" src="assets/mojiang-logo.jpg" alt="墨匠工坊">
+    <h3>登录墨匠工坊</h3>
+    <p class="m-sub">登录后投稿署名自动带上，上墙通知第一时间到达</p>
+    <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--t-gray);margin-bottom:8px;text-align:left">手机验证码登录 <span class="soon-tag">即将开通</span></label>
+    <div class="lg-row">
+      <input id="lgPhone" type="tel" maxlength="11" placeholder="手机号" disabled>
+      <button class="btn btn-ghost" id="lgCodeBtn" type="button" disabled>获取验证码</button>
+    </div>
+    <input class="lg-code" id="lgVcode" type="text" maxlength="6" placeholder="验证码" disabled>
+    <button class="btn btn-gold btn-block" id="lgPhoneBtn" type="button" disabled>登录</button>
+    <div class="or"><span>或</span></div>
+    <button class="btn btn-ink btn-block" id="lgWechat" type="button">微信一键登录 <span class="soon-tag">即将开通</span></button>
+    <button class="btn btn-ghost btn-block" id="lgGuest" type="button">游客模式 · 直接逛 / 投稿</button>
+    <p class="m-note">手机与微信登录正在开通<br>现阶段游客模式全功能可用，投稿一样上墙、一样署名</p>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -315,35 +591,180 @@ function toast(msg){
   toastTimer=setTimeout(function(){ t.classList.remove('show'); }, 4200);
 }
 
-/* ===== 板块筛选 ===== */
+/* ===== Hero 星屑（随机撒点，含少量金点） ===== */
 (function(){
-  var tabs=document.querySelectorAll('#tabs .tab');
-  var cards=document.querySelectorAll('#grid .card');
-  var empty=document.getElementById('emptyCat');
-  tabs.forEach(function(tab){
-    tab.addEventListener('click', function(){
-      tabs.forEach(function(t){ t.classList.remove('on'); });
-      tab.classList.add('on');
-      var cat=tab.getAttribute('data-cat'), shown=0;
-      cards.forEach(function(c){
-        var show=(cat==='all'||c.getAttribute('data-cat')===cat);
-        c.style.display=show?'flex':'none';
-        if(show)shown++;
-      });
-      empty.style.display=(shown===0&&cat!=='all')?'block':'none';
-      tk('pages','filter',cat);
+  var wrap=document.getElementById('heroStars'), html='';
+  for(var i=0;i<46;i++){
+    var gold=i%9===0;
+    html+='<i class="'+(gold?'gold':'')+'" style="left:'+(Math.random()*100).toFixed(2)+'%;top:'+(Math.random()*88).toFixed(2)+'%;animation-delay:'+(Math.random()*3).toFixed(2)+'s"></i>';
+  }
+  wrap.innerHTML=html;
+})();
+
+/* ===== 登录状态（游客模式：本地身份，用于署名与投稿记录） ===== */
+var AUTH_KEY='mj_auth';
+function getAuth(){
+  try{ return JSON.parse(localStorage.getItem(AUTH_KEY)||'null'); }catch(e){ return null; }
+}
+function setAuth(a){
+  try{ if(a) localStorage.setItem(AUTH_KEY, JSON.stringify(a)); else localStorage.removeItem(AUTH_KEY); }catch(e){}
+  renderAuth();
+}
+function renderAuth(){
+  var box=document.getElementById('authBox'), a=getAuth();
+  if(a){
+    box.innerHTML='<span class="uname">Hi，'+a.name.replace(/</g,'&lt;')+'</span><a class="logout" href="javascript:void(0)" id="logoutLink">退出</a>';
+    document.getElementById('logoutLink').addEventListener('click', function(){
+      setAuth(null); toast('已退出登录——随时可以再进来');
+      tk('auth','logout','');
+    });
+  }else{
+    box.innerHTML='<button class="btn btn-ghost" id="loginBtn" type="button">登录 / 注册</button>';
+    document.getElementById('loginBtn').addEventListener('click', openLogin);
+  }
+}
+function openLogin(){
+  document.getElementById('loginMask').classList.add('show');
+  tk('auth','open','');
+}
+function closeLogin(){
+  document.getElementById('loginMask').classList.remove('show');
+}
+function guestName(){
+  var s='abcdefghjkmnpqrstuvwxyz23456789', r='';
+  for(var i=0;i<4;i++) r+=s[Math.floor(Math.random()*s.length)];
+  return '游客'+r;
+}
+(function(){
+  var mask=document.getElementById('loginMask');
+  document.getElementById('lgClose').addEventListener('click', closeLogin);
+  mask.addEventListener('click', function(e){ if(e.target===mask) closeLogin(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeLogin(); });
+  document.getElementById('lgGuest').addEventListener('click', function(){
+    var a=getAuth()||{mode:'guest', name:guestName(), ts:Date.now()};
+    a.mode='guest';
+    setAuth(a); closeLogin();
+    toast('已进入游客模式——署名「'+a.name+'」已备好，投稿一样上墙');
+    tk('auth','guest','');
+  });
+  document.getElementById('lgWechat').addEventListener('click', function(){
+    toast('微信一键登录正在开通——先用游客模式，一样能投稿、能上墙');
+    tk('auth','soon','wechat');
+  });
+  ['lgPhone','lgCodeBtn','lgVcode','lgPhoneBtn'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) el.addEventListener('click', function(){
+      if(el.disabled){ toast('手机验证码登录正在开通——先用游客模式，一样能投稿'); tk('auth','soon','phone'); }
     });
   });
 })();
 
+/* ===== 搜索 + 板块 pills（搜名字/简介/#标签，分区实时过滤） ===== */
+(function(){
+  var input=document.getElementById('searchInput');
+  var btn=document.getElementById('searchBtn');
+  var info=document.getElementById('searchInfo'), infoTx=document.getElementById('searchInfoTx');
+  var clr=document.getElementById('searchClr');
+  var pills=document.querySelectorAll('#sPills .s-pill');
+  var blocks=document.querySelectorAll('.blk');
+  var activeCat='all', lastQ='';
+
+  function norm(s){ return (s||'').toLowerCase().replace(/#/g,''); }
+  function matchCard(card, q){
+    if(activeCat!=='all' && card.getAttribute('data-cat')!==activeCat) return false;
+    if(!q) return true;
+    var descEl=card.querySelector('.tc-tx p');
+    var hay=norm(card.getAttribute('data-name')+' '+card.getAttribute('data-tags')+' '+(descEl?descEl.textContent:''));
+    return hay.indexOf(norm(q))!==-1;
+  }
+  function applyFilter(q){
+    q=(q||'').trim();
+    var total=0;
+    blocks.forEach(function(blk){
+      var cards=blk.querySelectorAll('.tcard'), voids=blk.querySelectorAll('.tvoid');
+      var n=0;
+      cards.forEach(function(c){
+        var show=matchCard(c,q);
+        c.style.display=show?'flex':'none';
+        if(show)n++;
+      });
+      var voidShow=(voids.length && !q && (activeCat==='all'||blk.getAttribute('data-cat')===activeCat));
+      voids.forEach(function(v){ v.style.display=voidShow?'flex':'none'; });
+      var empty=blk.querySelector('.blk-empty');
+      if(empty) empty.style.display=(n===0&&!q)?'block':'none';
+      var cnt=blk.querySelector('[data-count]');
+      if(cnt) cnt.textContent=n+' 页';
+      var showBlk=(n>0)||(!q&&(voidShow||(empty&&empty.style.display==='block')));
+      blk.style.display=showBlk?'block':'none';
+      total+=n;
+    });
+    if(q){
+      info.style.display='flex';
+      infoTx.innerHTML=total>0?'找到 <b>'+total+'</b> 页匹配「'+q.replace(/</g,'&lt;')+'」':'没有找到匹配「'+q.replace(/</g,'&lt;')+'」的网页——<b>它可能还不存在，去投稿或留个想法？</b>';
+    }else{
+      info.style.display='none';
+    }
+  }
+  pills.forEach(function(p){
+    p.addEventListener('click', function(){
+      pills.forEach(function(x){ x.classList.remove('on'); });
+      p.classList.add('on');
+      activeCat=p.getAttribute('data-cat');
+      applyFilter(lastQ);
+      tk('search','pill',activeCat);
+    });
+  });
+  var debounce=null;
+  input.addEventListener('input', function(){
+    clearTimeout(debounce);
+    debounce=setTimeout(function(){
+      lastQ=input.value;
+      applyFilter(lastQ);
+      if(input.value.trim().length>=2) tk('search','q',input.value.trim().slice(0,12));
+    },260);
+  });
+  btn.addEventListener('click', function(){
+    lastQ=input.value; applyFilter(lastQ);
+    if(input.value.trim()) tk('search','go',input.value.trim().slice(0,12));
+    else toast('输入一个词，比如：禅修、灵堂、3D');
+  });
+  input.addEventListener('keydown', function(e){ if(e.key==='Enter') btn.click(); });
+  clr.addEventListener('click', function(){
+    input.value=''; lastQ=''; applyFilter(''); tk('search','clear','');
+  });
+  /* 首屏初始化（无搜索词） */
+  applyFilter('');
+})();
+
 /* ===== 卡片进入 ===== */
-document.querySelectorAll('#grid .card').forEach(function(c){
+document.querySelectorAll('.tcard').forEach(function(c){
   c.addEventListener('click', function(){
     tk('pages','enter',c.getAttribute('data-name'));
     var delay=180; /* 给统计事件留发出窗口 */
     setTimeout(function(){ location.href=c.getAttribute('data-href'); }, delay);
   });
 });
+
+/* ===== 虚位卡 ===== */
+document.querySelectorAll('.tvoid').forEach(function(v){
+  v.addEventListener('click', function(){
+    var num=v.querySelector('.num');
+    tk('cta','tvoid', num?num.textContent:'next');
+    location.hash='submit';
+  });
+});
+
+/* ===== 悬浮 dock ===== */
+(function(){
+  var top=document.getElementById('dockTop');
+  window.addEventListener('scroll', function(){
+    top.classList.toggle('show', window.scrollY>600);
+  });
+  top.addEventListener('click', function(){ window.scrollTo({top:0,behavior:'smooth'}); tk('dock','top',''); });
+  document.querySelectorAll('.dock a[data-dock]').forEach(function(a){
+    a.addEventListener('click', function(){ tk('dock','go',a.getAttribute('data-dock')); });
+  });
+})();
 
 /* ===== 想法墙滚动（示例数据×2 实现无缝循环） ===== */
 (function(){
@@ -364,13 +785,15 @@ document.querySelectorAll('#grid .card').forEach(function(c){
   track.innerHTML=html;
 })();
 
-/* ===== 想法提交（W1 降级：复制想法→爱发电私信；W3 接云服务真通道） ===== */
+/* ===== 想法提交（当前降级：复制想法→爱发电私信；登录服务开通后接云通道） ===== */
 (function(){
   var btn=document.getElementById('ideaBtn'), input=document.getElementById('ideaInput');
   btn.addEventListener('click', function(){
     var v=(input.value||'').trim();
     if(!v){ toast('先写下一句话想法，再按这里'); input.focus(); return; }
-    var msg='（网页集·想法墙）我的想法：'+v+'（署名：____）';
+    var a=getAuth();
+    var sign=a?a.name:'____';
+    var msg='（网页集·想法墙）我的想法：'+v+'（署名：'+sign+'）';
     copyText(msg).then(function(){
       toast('想法已复制——去爱发电私信粘贴发给 @mojianggongfang，就能上墙');
       tk('idea','submit_copy',v.slice(0,20));
@@ -379,19 +802,29 @@ document.querySelectorAll('#grid .card').forEach(function(c){
   });
 })();
 
-/* ===== 拖拽投稿（W1 零后端：本地校验→生成私信文案→用户亲手发送） ===== */
+/* ===== 投稿工作台 ===== */
 (function(){
+  var CATS={zen:'禅修',memo:'纪念',tool:'工具',game:'游戏',lab:'实验'};
   var drop=document.getElementById('drop'), input=document.getElementById('fileInput');
   var pick=document.getElementById('pickBtn'), chip=document.getElementById('fileChip');
-  var nameEl=document.getElementById('fileName'), copyBtn=document.getElementById('copyBtn');
-  var dropped=null;
+  var nameEl=document.getElementById('fileName'), clearBtn=document.getElementById('clearFile');
+  var linkInput=document.getElementById('linkInput');
+  var fTitle=document.getElementById('fTitle'), fIntro=document.getElementById('fIntro');
+  var fSign=document.getElementById('fSign'), submitBtn=document.getElementById('submitBtn');
+  var catWrap=document.getElementById('fCats');
+  var file=null, cat='';
+
+  /* 署名预填：已登录带昵称 */
+  var a=getAuth();
+  if(a) fSign.value=a.name;
+
   function humanSize(n){ return n>1048576 ? (n/1048576).toFixed(1)+' MB' : Math.max(1,Math.round(n/1024))+' KB'; }
   function valid(f){ return /\.(html?|zip)$/i.test(f.name); }
-  function show(f, ok){
-    dropped=f;
+  function showFile(f, ok){
+    file=ok?f:null;
     nameEl.innerHTML='<b>'+f.name.replace(/</g,'&lt;')+'</b><span class="'+(ok?'ok':'bad')+'">'+(ok?'✓ 类型合法 · '+humanSize(f.size):'✗ 只收 .html / .zip · '+humanSize(f.size))+'</span>';
     chip.style.display='flex';
-    copyBtn.style.display=ok?'inline-flex':'none';
+    linkInput.value='';
   }
   ['dragenter','dragover'].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add('over'); }); });
   ['dragleave','drop'].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove('over'); }); });
@@ -399,21 +832,78 @@ document.querySelectorAll('#grid .card').forEach(function(c){
     var f=e.dataTransfer.files&&e.dataTransfer.files[0];
     if(!f) return;
     var ok=valid(f);
-    show(f, ok);
+    showFile(f, ok);
     tk('submit','drop', ok?'valid':'invalid');
-    if(!ok){ toast('只收单个 .html 或 .zip——多图请打包成 zip 再拽'); dropped=null; }
+    if(!ok){ toast('只收单个 .html 或 .zip——多图请打包成 zip 再拽'); }
   });
   pick.addEventListener('click', function(){ input.click(); });
   input.addEventListener('change', function(){
-    if(input.files&&input.files[0]) show(input.files[0], valid(input.files[0]));
+    if(input.files&&input.files[0]) showFile(input.files[0], valid(input.files[0]));
   });
-  copyBtn.addEventListener('click', function(){
-    if(!dropped) return;
-    var msg='（网页集·投稿）我想投稿一个网页：\n文件：'+dropped.name+'（'+humanSize(dropped.size)+'）\n一句话介绍：（请补充）\n（文件随后通过私信发出，请查收）';
-    copyText(msg).then(function(){
-      toast('投稿私信已复制——粘贴到爱发电私信，再把文件发出去即可');
-      tk('submit','copy_msg',dropped.name);
+  clearBtn.addEventListener('click', function(){
+    file=null; chip.style.display='none'; input.value='';
+  });
+  linkInput.addEventListener('input', function(){
+    if(linkInput.value.trim()&&chip.style.display==='flex'){ file=null; chip.style.display='none'; input.value=''; }
+  });
+
+  catWrap.querySelectorAll('.pill').forEach(function(p){
+    p.addEventListener('click', function(){
+      catWrap.querySelectorAll('.pill').forEach(function(q){ q.classList.remove('on'); });
+      p.classList.add('on');
+      cat=p.getAttribute('data-cat');
     });
+  });
+
+  function renderSubs(){
+    var wrap=document.getElementById('msubs'), list=document.getElementById('msubList');
+    var rows=[];
+    try{ rows=JSON.parse(localStorage.getItem('mj_subs')||'[]'); }catch(e){}
+    if(!rows.length){ wrap.style.display='none'; return; }
+    var html='';
+    rows.slice(-6).reverse().forEach(function(r){
+      html+='<div class="msub"><div class="msub-tx"><b>'+r.title.replace(/</g,'&lt;')+'</b><span>'+CATS[r.cat]+'</span> · <span>'+r.date+'</span> · <span>署名 '+(r.sign||'游客').replace(/</g,'&lt;')+'</span></div><span class="chip chip-gold-o">'+r.status+'</span></div>';
+    });
+    list.innerHTML=html;
+    wrap.style.display='block';
+  }
+  renderSubs();
+
+  submitBtn.addEventListener('click', function(){
+    var link=(linkInput.value||'').trim();
+    var title=(fTitle.value||'').trim();
+    var sign=(fSign.value||'').trim()||((getAuth()||{}).name||'游客');
+    if(!file&&!link){ toast('先拽入一个文件，或贴一个网页链接'); return; }
+    if(link&&!/^https?:\/\/\S+\.\S+/.test(link)){ toast('链接格式看起来不对——要以 http(s):// 开头'); linkInput.focus(); return; }
+    if(!title){ toast('给网页起个名字，一行就够'); fTitle.focus(); return; }
+    if(!cat){ toast('选一个板块，方便大家找到它'); return; }
+    var intro=(fIntro.value||'').trim()||'（未填）';
+    /* 私信文案（当前投稿通道：爱发电私信） */
+    var lines=[
+      '（网页集·投稿）',
+      '标题：'+title,
+      '介绍：'+intro,
+      '板块：'+CATS[cat],
+      '署名：'+sign
+    ];
+    if(file){ lines.push('文件：'+file.name+'（'+humanSize(file.size)+'）（文件随后私信发出，请查收）'); }
+    else{ lines.push('链接：'+link); }
+    var msg=lines.join('\n');
+    copyText(msg).then(function(){
+      toast('投稿已进入分拣——私信文案已复制，去爱发电粘贴发给 @mojianggongfang 即完成投稿');
+      tk('submit','form_send',cat);
+    });
+    /* 我的投稿：本机记录（诚实标注，登录服务开通后同步云端） */
+    var rows=[];
+    try{ rows=JSON.parse(localStorage.getItem('mj_subs')||'[]'); }catch(e){}
+    rows.push({title:title, cat:cat, sign:sign, status:'复核中', date:new Date().toLocaleDateString('zh-CN')});
+    try{ localStorage.setItem('mj_subs', JSON.stringify(rows)); }catch(e){}
+    renderSubs();
+    /* 清空表单，等下一张 */
+    file=null; chip.style.display='none'; input.value='';
+    linkInput.value=''; fTitle.value=''; fIntro.value='';
+    catWrap.querySelectorAll('.pill').forEach(function(q){ q.classList.remove('on'); });
+    cat='';
   });
 })();
 
@@ -436,6 +926,9 @@ function legacyCopy(s){
 document.querySelectorAll('a[href*="ifdian.net"]').forEach(function(a){
   a.addEventListener('click', function(){ tk('cta','ifdian', a.getAttribute('data-track')||a.textContent.trim()); });
 });
+
+/* ===== 初始化登录态 ===== */
+renderAuth();
 </script>
 
 <!-- 百度统计（siteId 与主站一致） -->
